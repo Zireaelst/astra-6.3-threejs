@@ -1,7 +1,89 @@
+import './style.css'
 import {View} from './view'
 import {Run} from './run'
-const v=new View(),r=new Run()
-v.resize(1)
-r.d=Number(location.hash.slice(1));r.stream()
-function tick(){v.draw(r,.016,!location.hash,{quality:1,cloak:'#ff3728',motion:1,fov:57},true);requestAnimationFrame(tick)}
-tick()
+import {Progress,save,settings as o} from './save'
+import {Sound} from './sound'
+import {main,render,hud,type Screen} from './ui'
+const v=new View(),audio=new Sound(),keys=new Set<string>()
+let r=new Run(),progress=new Progress(),screen:Screen='title',inRun=false,dirty=true
+let last=performance.now(),acc=0,lastSave=0,lastHud=0
+function show(next:Screen){
+ keys.clear();screen=next;main.hidden=false
+ render(screen,r);dirty=true;acc=0;save()
+}
+function start(zen:boolean){
+ r=new Run(Math.floor(Math.random()*0xffffff),zen,audio.cue);progress=new Progress()
+ inRun=true;show('play')
+}
+function action(id:string){
+ audio.start()
+ switch(id){
+ case 'journey':case 'zen':case 'restart':start(id==='zen'||id==='restart'&&r.zen);break
+ case 'controls':case 'settings':case 'records':show(id);break
+ case 'resume':show('play');break
+ case 'finish':show('results');break
+ case 'title':inRun=false;r=new Run();show('title');break
+ case 'back':show(inRun?'pause':'title');break
+ case 'mute':o.mute=!o.mute;show('title');break
+ case 'full':void (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});break
+ }}
+main.onclick=e=>{const id=(e.target as Element).closest('button')?.dataset.id;if(id)action(id)}
+main.oninput=e=>{
+ const el=e.target as HTMLInputElement,key=el.dataset.key as keyof typeof o
+ if(!key)return
+ Object.assign(o,{[key]:el.type==='checkbox'?el.checked:key==='cloak'?el.value:Number(el.value)})
+ if(el.nextElementSibling)el.nextElementSibling.textContent=el.value
+ if(key==='quality')v.resize(o.quality)
+ save()
+}
+function select(i:number){
+ const buttons=Array.from(main.querySelectorAll('nav button'))
+ buttons.forEach((b,j)=>b.classList.toggle('active',j===(i+buttons.length)%buttons.length))
+}
+main.onpointerover=e=>{const b=(e.target as Element).closest('nav button');if(b)select(Array.from(main.querySelectorAll('nav button')).indexOf(b))}
+onkeydown=e=>{
+ if(e.metaKey||e.altKey)return
+ const k=e.code
+ if(screen==='title'&&['ArrowUp','ArrowDown','Enter','Space'].includes(k)&&!(e.target instanceof HTMLButtonElement)){
+ e.preventDefault()
+ const buttons=Array.from(main.querySelectorAll<HTMLButtonElement>('nav button')),i=buttons.findIndex(b=>b.classList.contains('active'))
+ if(k==='Enter'||k==='Space'){if(!e.repeat)buttons[i].click()}else select(i+(k==='ArrowUp'?-1:1))
+ return}
+ if(k==='Escape'&&!e.repeat){
+ if(screen==='play')show('pause')
+ else if(screen==='pause')show('play')
+ else if(screen==='results')action('title')
+ else if(screen!=='title')action('back')
+ return}
+ if(screen!=='play')return
+ if(k==='Space'||k.startsWith('Arrow'))e.preventDefault()
+ keys.add(k)
+ if(!e.repeat&&k==='Space')r.jump()
+ if(!e.repeat&&k==='KeyH'){o.hud=!o.hud;save()}
+}
+onkeyup=e=>keys.delete(e.code)
+onblur=()=>{if(screen==='play')show('pause')}
+onpagehide=save
+onresize=()=>{v.resize(o.quality);dirty=true}
+v.resize(o.quality)
+show('title')
+const down=(...codes:string[])=>codes.some(k=>keys.has(k))
+function tick(now:number){
+ const dt=Math.min(.15,(now-last)/1000);last=now
+ const playing=screen==='play'
+ if(playing){
+ acc+=dt
+ const c={axis:+down('KeyD','ArrowRight')- +down('KeyA','ArrowLeft'),sprint:down('ShiftLeft','ShiftRight'),hold:down('Space'),slide:down('KeyC','ControlLeft','ControlRight')}
+ while(acc>=1/120){r.step(1/120,c,o.pace);acc-=1/120}
+ progress.bank(r)
+ if(now-lastSave>3000){save();lastSave=now}
+ if(now-lastHud>70||dirty){hud(r);lastHud=now}
+ }
+ audio.update(r,o,playing)
+ if(playing||!inRun||dirty)v.draw(r,dt,!inRun,o,dirty)
+ dirty=false;requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+if(import.meta.env.DEV&&new URLSearchParams(location.search).has('qa')){
+ Object.assign(window,{inspectRun:()=>({d:r.d,y:r.y,x:r.x,slide:r.slide,lights:r.lights,screen,audio:audio.context?.state,geometries:v.renderer.info.memory.geometries,calls:v.renderer.info.render.calls}),seek:(d:number)=>{r.d=d;r.stream();progress.distance=d;dirty=true}})
+}
