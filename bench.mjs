@@ -10,6 +10,7 @@ console.log(browser.version(),await page.evaluate(()=>{
  return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
 }))
 await page.locator('[data-id=zen]').click()
+if(process.env.SEEK)await page.evaluate(d=>window.seek(d),Number(process.env.SEEK))
 console.log(await page.evaluate(async()=>{
  const stats=[]
  let prev=performance.now()

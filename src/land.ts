@@ -80,15 +80,17 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  v(j,0);v(j,1);v(j+1,1);v(j,0);v(j+1,1);v(j+1,0)
  }}
  }
+ const economical=detail<2000
  for(let j=0;j<(forest?29:5);j++){
  const [x,y,z]=ground((j%2?1:-1)*(13+r()*41),r()*48),h=10+24*r(),w=1+3*r()
  if(forest){
+ if(economical&&j>=17)continue
  tower(x,y-10,z,w,h+8,w*.41,c[7],7,2)
  for(const side of [-1,1]){
  tower(x+side*w*1.6,y-3,z,w*.57,6,w*.25,c[7],5,-side*w*1.36)
  tower(x+2,y+h-9,z,w*.48,6,w*.2,c[7],5,side*w*2)
  }
- for(let k=0;k<4;k++)tower(x+2+r()*5,y+h-7+k*2,z,6+r()*5,5,3,k%2?c[6]:c[5],8)
+ for(let k=0;k<4;k+=economical?2:1)tower(x+2+r()*5,y+h-7+k*2,z,6+r()*5,5,3,(economical?k===2:k%2)?c[6]:c[5],economical?5:8)
  }else if(desert&&j===0&&i%3!==0){
  guardian(bend(base+20)-(i%2?19:-19),height(base+20),-23,5.8,quad)
  }else if(desert){

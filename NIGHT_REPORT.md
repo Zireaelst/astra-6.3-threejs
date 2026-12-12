@@ -48,3 +48,19 @@ npx playwright install chromium
 npm run qa
 node soak.mjs
 ```
+
+## Base soak · 02:58 TRT
+
+A continuous Low-preset run at 960 × 540 in Chromium SwiftShader covered 2305.87 m at Zen pace 19. Web Audio peak absolute sample was 0.247 on the master output. No browser errors were reported. The graphics counter measures renderer geometries, not total heap use.
+
+| Passage | Mean FPS | 95th percentile frame time | Geometries at boundary |
+| --- | ---: | ---: | ---: |
+| Valley | 55.97 | 23.7 ms | 23 |
+| Forest | 42.29 | 28.1 ms | 23 |
+| Expanse | 59.84 | 20.3 ms | 23 |
+| Valley again | 56.49 | 23.3 ms | 23 |
+
+The production preview also passed Journey launch, sprint and jump input, pause, end and return at 800 × 600, 1500 × 640 and 1280 × 720. The development helper was absent from the built page.
+
+### Gate decision · 02:59 TRT
+Pass for starting expansion development. Base production build, launch, nine tests, Playwright interactions including rebinding and persistence, both modes, continuous transitions and sound output passed. Reviewed actual art and camera framing across all three biomes. Fixed-step response, buffering and recovery are exercised. No critical issue identified. README and gallery are current. The Low preset delivered playable software-rendered performance. A follow-up 75-frame Forest sample at 700 m improved from 38.6 to 52.3 FPS after reducing Low canopy geometry and culling through dense fog. This is a development gate, not a hardware 60 FPS certification or a substitute for player feedback.

@@ -73,7 +73,7 @@ export class View{
  const land=this.land[(i+6)%6]
  if(land.index!==i||land.seed!==r.seed)land.fill(i,r.seed,[1200,3200,5200,8000][o.quality])
  land.position.z=d-i*span
- land.visible=land.position.z<61
+ land.visible=land.position.z<61&&land.position.z> -2.12/this.fog.density
  land.geometry.setDrawRange(0,land.position.z< -85?land.solidCount:land.fullCount)
  }
  const counts:Record<string,number>={}
