@@ -7,7 +7,7 @@ const errors=[]
 page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
 page.on('pageerror',e=>errors.push(e.message))
 const inspect=()=>page.evaluate(()=>window.inspectRun())
-const click=name=>page.getByRole('button',{name,exact:true}).click()
+const click=name=>page.getByRole('button',{name:new RegExp('^'+name+'$','i')}).click()
 const wait=ms=>page.waitForTimeout(ms)
 const shot=name=>page.screenshot({path:'/tmp/a'+name+'.jpg',quality:92})
 const press=k=>page.keyboard.press(k)

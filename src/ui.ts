@@ -12,7 +12,7 @@ const icons:Record<string,string>={
  full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
 }
 const icon=(id:string)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${icons[id]}"/></svg>`
-const button=(id:string,label:string)=>`<button data-id="${id}">${label}</button>`
+const button=(id:string,label:string)=>`<button aria-label="${label}" data-id="${id}">${label}</button>`
 const row=(label:string,value:string)=>`<label>${label}<span>${value}</span></label>`
 export const num=(v:number)=>Math.floor(v).toLocaleString('en-US')
 const stats=(r:Run)=>row('Distance',num(r.d)+' m')+row('Light fragments',num(r.lights))+(r.zen?'':row('Score',num(r.score))+row('Stumbles',num(r.hits)))
