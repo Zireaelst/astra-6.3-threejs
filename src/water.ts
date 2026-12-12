@@ -1,6 +1,10 @@
 import * as T from 'three'
 import {time} from './sky'
 import {bend,height,region,span} from './run'
+export function poolCenter(n:number){
+ const d=n*span+24
+ return {x:bend(d)+(n%2?11:-11),y:height(d)+.06,d}
+}
 const material=new T.ShaderMaterial({
  uniforms:{clock:time},side:T.DoubleSide,
  vertexShader:`
@@ -21,16 +25,16 @@ const material=new T.ShaderMaterial({
  }`
 })
 export class Pools extends T.Group{
- private water=[-1,1].map(side=>{
- const m=new T.Mesh(new T.PlaneGeometry(18,40),material)
- m.rotation.x=-Math.PI/2;this.add(m);return {m,side}
+ private water=Array.from({length:4},()=>{
+ const m=new T.Mesh(new T.PlaneGeometry(14,36),material)
+ m.rotation.x=-Math.PI/2;this.add(m);return m
  })
  update(d:number){
  const n=Math.floor(d/span)
- for(const [i,{m,side}] of this.water.entries()){
- const center=(n+i)*span+24
- m.visible=Math.floor(center/region)%3===1
- if(m.visible)m.position.set(bend(center)+side*14.3,height(center)+1.21,d-center)
- }
+ this.water.forEach((m,i)=>{
+ const a=poolCenter(n+i)
+ m.visible=Math.floor(a.d/region)%3===1
+ if(m.visible)m.position.set(a.x,a.y,d-a.d)
+ })
  }
 }

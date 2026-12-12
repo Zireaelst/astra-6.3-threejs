@@ -1,3 +1,4 @@
+import {poolCenter} from './water'
 import {guardian} from './guardians'
 import * as T from 'three'
 import {bend,height,random,span,region,clamp} from './run'
@@ -31,9 +32,16 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  quad(p(j,0),p(j+1,0),p(j+1,1),p(j,1),shade(color,.62+.52*Math.sin(j*6.28/n)+r()*.16))
  tri(p(j,1),p(j+1,1),[x+lean,y+h,z],shade(color,1.35))
  }}
+ const pool=poolCenter(i)
  function ground(a:number,s:number):P{
  const d=base+s,x=bend(d)+a,f=Math.max(0,Math.abs(a)-4)
- return [x,height(d)+f*(.19+.165*Math.sin(.23*x+.082*d)+.132*Math.cos(.16*x-.12*d))+.09*Math.sin(x*2+d)*clamp(f),-s]
+ let y=height(d)+f*(.19+.165*Math.sin(.23*x+.082*d)+.132*Math.cos(.16*x-.12*d))+.09*Math.sin(x*2+d)*clamp(f)
+ if(forest&&f>0){
+ const dist=Math.max(Math.abs(x-pool.x)/6,Math.abs(s-24)/16)
+ const blend=clamp((1.3-dist)*3)*clamp(f)
+ y+=(pool.y+(dist-.65)*2.5-y)*blend
+ }
+ return [x,y,-s]
  }
  function tint(s:number,j:number){
  const f=clamp(((Math.max(0,base+s)%region)-region+130)/130)
@@ -81,10 +89,10 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  tower(x+2,y+h-9,z,w*.48,6,w*.2,c[7],5,side*w*2)
  }
  for(let k=0;k<4;k++)tower(x+2+r()*5,y+h-7+k*2,z,6+r()*5,5,3,k%2?c[6]:c[5],8)
- }else if(desert&&j===0){
+ }else if(desert&&j===0&&i%3!==0){
  guardian(bend(base+20)-(i%2?19:-19),height(base+20),-23,5.8,quad)
  }else if(desert){
- tower(x,y-4,z,w*2,h,w,c[7],6)
+ tower(x,y-9,z,w*2,h+5,w,c[7],6)
  tower(x,y+h-5,z,w,h*.28,w*1.2,c[7],6)
  tower(x,y+h-3,z,w*1.25,.31,w*1.25,gold,6)
  }else if(j%3===0){
@@ -107,7 +115,7 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  const grit=random(i+723)
  for(let j=0;j<340;j++){
  const s=grit()*span,a=(grit()-.5)*9,[x,y,z]=ground(a,s),w=.018+grit()**4*.38
- tri([x-w,y+.045,z],[x+w,y+.045,z],[x,y+.045,z-w*.6],shade(c[5],.65+grit()))
+ tri([x-w,y+.045,z],[x+w,y+.045,z],[x,y+.045,z-w*.6],shade(tint(s,5),.65+grit()))
  }
 
  const grass=random(i+643)
