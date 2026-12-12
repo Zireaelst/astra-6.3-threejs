@@ -1,1 +1,3 @@
-# astra-6.3-threejs
+# AFTERLIGHT
+
+A journey through the remains of a sunlit civilization.
