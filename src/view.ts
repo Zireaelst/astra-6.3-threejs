@@ -3,6 +3,7 @@ import {Run,bend,height,region,span,clamp,damp} from './run'
 import {sky,colors,palettes,forest,time} from './sky'
 import {Land} from './land'
 import {Traveler} from './traveler'
+const halo=new T.TorusGeometry(.32,.018,5,24)
 const gem=new T.OctahedronGeometry(),block=new T.BoxGeometry()
 function mesh(g:T.BufferGeometry,color:number){return new T.Mesh(g,new T.MeshBasicMaterial({color}))}
 function prop(kind:string){
@@ -11,7 +12,7 @@ function prop(kind:string){
  const m=mesh(block,color);m.position.set(x,y,0);m.scale.set(w,h,.74);group.add(m);return m}
  if(kind==='light'){
  const m=mesh(gem,0xfffbd1);m.scale.set(.19,.38,.19);group.add(m)
- const ring=mesh(new T.TorusGeometry(.32,.018,5,24),0xffaf24);group.add(ring)
+ const ring=mesh(halo,0xffaf24);group.add(ring)
  }else{
  const arch=kind==='arch',pillar=kind==='pillar'
  const y=arch?1.96:pillar?1.32:.49,w=pillar?1.85:3.82,h=pillar?3:1.23
@@ -25,7 +26,7 @@ export type Options={quality:number,fov:number,motion:number,cloak:string}
 export class View{
  scene=new T.Scene();cam=new T.PerspectiveCamera(57,1,.055,530)
  renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
- hero=new Traveler();sky=sky();land=Array.from({length:8},()=>new Land())
+ hero=new Traveler();sky=sky();land=Array.from({length:6},()=>new Land())
  fog=new T.FogExp2(0xffcc82,.011)
  pool=new Map<string,T.Group[]>()
  particles=new T.BufferGeometry()
@@ -52,15 +53,17 @@ export class View{
  forest.value=b===0?blend:b===1?1-blend:0
  this.fog.color.copy(colors[3]);this.fog.density=.0105+.006*forest.value
  this.light.color.copy(colors[2])
- for(let i=Math.floor(d/span)-1;i<=Math.floor(d/span)+6;i++){
- const land=this.land[(i+8)%8]
- if(land.index!==i)land.fill(i,r.seed,[1200,3200,5200,8000][o.quality])
+ for(let i=Math.floor(d/span)-1;i<=Math.floor(d/span)+4;i++){
+ const land=this.land[(i+6)%6]
+ if(land.index!==i||land.seed!==r.seed)land.fill(i,r.seed,[1200,3200,5200,8000][o.quality])
  land.position.z=d-i*span
+ land.visible=land.position.z<61
+ land.geometry.setDrawRange(0,land.position.z< -85?land.solidCount:land.fullCount)
  }
  const counts:Record<string,number>={}
  for(const items of r.chunks.values())for(const item of items){
  const {kind,x,d:s}=item
- if(s-d>115||s-d< -1||item.done&&kind==='light'||idle)continue
+ if(s-d>95||s-d< -.6||item.done&&kind==='light'||idle)continue
  if(!this.pool.has(kind))this.pool.set(kind,[])
  const arr=this.pool.get(kind)!,index=counts[kind]||0;counts[kind]=index+1
  if(!arr[index]){arr.push(prop(kind));this.scene.add(arr[index])}

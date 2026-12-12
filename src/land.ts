@@ -14,10 +14,10 @@ mat.onBeforeCompile=s=>{
  transformed.y+=abs(wind)*.14*cos(clock*3.+position.x);`)
 }
 export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
- index=-100
+ index=-100;seed=0;solidCount=0;fullCount=0
  constructor(){super(new T.BufferGeometry(),mat)}
  fill(i:number,seed:number,detail:number){
- this.index=i
+ this.index=i;this.seed=seed
  const base=i*span,r=random(seed+Math.imul(373837,i)),biome=Math.max(0,Math.floor(base/region))%3
  const c=palettes[biome],forest=biome===1,desert=biome===2
  const pos:number[]=[],col:number[]=[],winds:number[]=[]
@@ -46,18 +46,6 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  const light=trail?.84+.09*Math.cos(s*.25+a*.73):.84+.24*Math.cos(a*.45-s*.31)
  const p=ground(a,s),q=ground(b,s),u=ground(b,s+2),v=ground(a,s+2)
  tri(p,q,u,shade(color,light+r()*.09));tri(p,u,v,shade(color,light+r()*.09))
- }
- for(let j=0;j<580;j++){
- const s=r()*span,a=(r()-.5)*9,[x,y,z]=ground(a,s),w=.018+r()**4*.38
- tri([x-w,y+.045,z],[x+w,y+.045,z],[x,y+.045,z-w*.6],shade(c[5],.65+r()))
- }
-
- const grass=random(i+643)
- for(let j=0;j<detail*(desert?.16:1);j++){
- const s=grass()*span,a=(3.75+16*grass()**2)*(grass()<.5?-1:1)
- const [x,y,z]=ground(a,s),h=.1+grass()*.66,w=.045+.12*grass()
- const color=shade(grass()<.22?tint(s,8):tint(s,5),.5+grass()*1.1)
- point([x-w,y-.16,z],c[6]);point([x+w,y-.16,z],color);point([x+h*.48,y+h,z],color,h*.67)
  }
  for(let j=0;j<90;j++){
  const a=(r()<.5?-1:1)*(4.6+32*r()**2),[x,y,z]=ground(a,r()*48),w=.13+r()**3*Math.abs(a)*.22
@@ -103,6 +91,21 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  for(let j=-9;j<=9;j++)tower(x+j,y+8-.036*j*j,-s,.82,1.75,.82,c[7])
  tower(x,y+6.45,-s,.08,1.45,1,gold)
  }
+ this.solidCount=winds.length
+ const grit=random(i+723)
+ for(let j=0;j<340;j++){
+ const s=grit()*span,a=(grit()-.5)*9,[x,y,z]=ground(a,s),w=.018+grit()**4*.38
+ tri([x-w,y+.045,z],[x+w,y+.045,z],[x,y+.045,z-w*.6],shade(c[5],.65+grit()))
+ }
+
+ const grass=random(i+643)
+ for(let j=0;j<detail*(desert?.16:1);j++){
+ const s=grass()*span,a=(3.75+16*grass()**2)*(grass()<.5?-1:1)
+ const [x,y,z]=ground(a,s),h=.1+grass()*.66,w=.045+.12*grass()
+ const color=shade(grass()<.22?tint(s,8):tint(s,5),.5+grass()*1.1)
+ point([x-w,y-.16,z],c[6]);point([x+w,y-.16,z],color);point([x+h*.48,y+h,z],color,h*.67)
+ }
+ this.fullCount=winds.length
  for(const [key,data,size] of [['position',pos,3],['color',col,3],['wind',winds,1]] as const){
  let attr=this.geometry.getAttribute(key) as T.BufferAttribute
  if(!attr||attr.array.length<data.length){

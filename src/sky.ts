@@ -44,5 +44,5 @@ export function sky(){
  #include <colorspace_fragment>
  }`
  }))
- mesh.renderOrder=-9;return mesh
+ mesh.renderOrder=9;return mesh
 }
