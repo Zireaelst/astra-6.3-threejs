@@ -20,7 +20,7 @@ await page.locator('[data-id=journey]').click()
 await page.waitForFunction(()=>window.inspectRun().d>8)
 await shot('gameplay-flow')
 await page.keyboard.press('h')
-for(const [name,d] of [['afterlight-hero',33],['luminous-forest',636],['crimson-expanse',1250]]){
+for(const [name,d] of [['afterlight-hero',33],['luminous-forest',646],['crimson-expanse',1404]]){
  await page.evaluate(d=>window.seek(d),d)
  await page.waitForFunction(d=>window.inspectRun().d>d+1,d)
  await shot(name)
