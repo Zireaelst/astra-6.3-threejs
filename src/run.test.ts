@@ -1,73 +1,100 @@
-import {it,expect} from 'vitest'
-import {Run,route,span} from './run'
-const idle={axis:0,hold:false,sprint:false,slide:false}
-it('streams repeatable routes with room and time to dodge',()=>{
-for(let i=0;i<500;i++){
-const a=route(i,23,false)
-expect(a).toEqual(route(i,23,false))
-for(const o of a.filter(o=>o.kind!=='light')){
-expect(Math.abs(o.x)+2.05).toBeLessThan(7.5)
-expect([12,36]).toContain(o.d-i*span)
-}}})
-it('keeps memory bounded beyond 100 km',()=>{
-const r=new Run(123,true)
-for(let i=0;i<110000;i++)r.step(.1,idle)
-expect(r.chunks.size).toBe(8);expect(r.hits).toBe(0);expect(r.d).toBeGreaterThan(100000)
+import { it, expect } from 'vitest'
+import { Run, route, span } from './run'
+const idle = { axis: 0, hold: false, sprint: false, slide: false }
+it('streams repeatable routes with room and time to dodge', () => {
+  for (let i = 0; i < 500; i++) {
+    const a = route(i, 23, false)
+    expect(a).toEqual(route(i, 23, false))
+    for (const o of a.filter((o) => o.kind !== 'light')) {
+      expect(Math.abs(o.x) + 2.05).toBeLessThan(7.5)
+      expect([12, 36]).toContain(o.d - i * span)
+    }
+  }
 })
-it('limits jumps then glides and lands',()=>{
-const r=new Run()
-for(let i=0;i<3;i++){r.jump();r.step(.01,idle)}
-expect(r.jumps).toBe(2)
-for(let i=0;i<60;i++)r.step(.01,{...idle,hold:true})
-expect(r.glide).toBe(true)
-for(let i=0;i<100;i++)r.step(.01,idle)
-expect(r.y).toBe(0)
+it('keeps memory bounded beyond 100 km', () => {
+  const r = new Run(123, true)
+  for (let i = 0; i < 110000; i++) r.step(0.1, idle)
+  expect(r.chunks.size).toBe(8)
+  expect(r.hits).toBe(0)
+  expect(r.d).toBeGreaterThan(100000)
 })
-it('slides, vaults and recovers from a hit',()=>{
-for(const kind of ['arch','barrier','pillar'] as const){
-const r=new Run();r.chunks.set(0,[{kind,d:1,x:0,done:false}])
-r.step(.06,{...idle,slide:kind==='arch',sprint:true})
-expect(r.hits).toBe(kind==='pillar'?1:0)
-for(let i=0;i<90;i++)r.step(.01,idle)
-expect(r.stun).toBe(0)
-}})
-import {Input,assign,standard,keys} from './input'
-import {Progress,records} from './save'
-it('swaps bindings and rejects reserved keys',()=>{
-const b={...standard}
-expect(assign(b,'jump','KeyC')).toBe(true)
-expect(b.slide).toBe('Space')
-expect(assign(b,'hide','Escape')).toBe(false)
-keys.add('KeyC')
-expect(new Input().poll(b).hold).toBe(true);keys.clear()
+it('limits jumps then glides and lands', () => {
+  const r = new Run()
+  for (let i = 0; i < 3; i++) {
+    r.jump()
+    r.step(0.01, idle)
+  }
+  expect(r.jumps).toBe(2)
+  for (let i = 0; i < 60; i++) r.step(0.01, { ...idle, hold: true })
+  expect(r.glide).toBe(true)
+  for (let i = 0; i < 100; i++) r.step(0.01, idle)
+  expect(r.y).toBe(0)
 })
-it('reads analog steer and controller button edges',()=>{
-const pad={buttons:Array.from({length:16},(_,i)=>({pressed:i===0||i===9})),axes:[-.73]}
-const input=new Input()
-expect(input.poll(standard,pad)).toMatchObject({axis:-.73,hold:true,pressed:true,pause:true})
-expect(input.poll(standard,pad)).toMatchObject({pressed:false,pause:false})
+it('slides, vaults and recovers from a hit', () => {
+  for (const kind of ['arch', 'barrier', 'pillar'] as const) {
+    const r = new Run()
+    r.chunks.set(0, [{ kind, d: 1, x: 0, done: false }])
+    r.step(0.06, { ...idle, slide: kind === 'arch', sprint: true })
+    expect(r.hits).toBe(kind === 'pillar' ? 1 : 0)
+    for (let i = 0; i < 90; i++) r.step(0.01, idle)
+    expect(r.stun).toBe(0)
+  }
 })
-it('banks lifetime deltas once and keeps Zen out of score records',()=>{
-const p=new Progress(),r=new Run(42,true)
-r.d=1300;r.score=1800;r.lights=23
-p.bank(r);p.bank(r)
-expect(records).toMatchObject({total:1300,lights:23,worlds:3,best:0,score:0})
+import { Input, assign, standard, keys } from './input'
+import { Progress, records } from './save'
+it('swaps bindings and rejects reserved keys', () => {
+  const b = { ...standard }
+  expect(assign(b, 'jump', 'KeyC')).toBe(true)
+  expect(b.slide).toBe('Space')
+  expect(assign(b, 'hide', 'Escape')).toBe(false)
+  keys.add('KeyC')
+  expect(new Input().poll(b).hold).toBe(true)
+  keys.clear()
 })
-it('queues a third jump for the next touchdown',()=>{
-const r=new Run()
-r.jumps=2;r.y=.05;r.vy=-2;r.jump()
-for(let i=0;i<10;i++)r.step(1/120,idle)
-expect(r.jumps).toBe(1)
-expect(r.vy).toBeGreaterThan(0)
+it('reads analog steer and controller button edges', () => {
+  const pad = {
+    buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: i === 0 || i === 9 })),
+    axes: [-0.73],
+  }
+  const input = new Input()
+  expect(input.poll(standard, pad)).toMatchObject({
+    axis: -0.73,
+    hold: true,
+    pressed: true,
+    pause: true,
+  })
+  expect(input.poll(standard, pad)).toMatchObject({ pressed: false, pause: false })
 })
-it('permits a complete route without taking damage at maximum sprint',()=>{
-const r=new Run(4402)
-for(let i=0;i<36000;i++){
- let next:import('./run').Item|undefined
- for(const items of r.chunks.values())for(const o of items)if(!o.done&&o.kind!=='light'&&o.d>r.d&&(!next||o.d<next.d))next=o
- const target=next&&next.x<0?3:-3
- r.step(1/120,{...idle,sprint:true,axis:Math.max(-1,Math.min(1,target-r.x))})
-}
-expect(r.d).toBeGreaterThan(5000)
-expect(r.hits).toBe(0)
+it('banks lifetime deltas once and keeps Zen out of score records', () => {
+  const p = new Progress(),
+    r = new Run(42, true)
+  r.d = 1300
+  r.score = 1800
+  r.lights = 23
+  p.bank(r)
+  p.bank(r)
+  expect(records).toMatchObject({ total: 1300, lights: 23, worlds: 3, best: 0, score: 0 })
+})
+it('queues a third jump for the next touchdown', () => {
+  const r = new Run()
+  r.jumps = 2
+  r.y = 0.05
+  r.vy = -2
+  r.jump()
+  for (let i = 0; i < 10; i++) r.step(1 / 120, idle)
+  expect(r.jumps).toBe(1)
+  expect(r.vy).toBeGreaterThan(0)
+})
+it('permits a complete route without taking damage at maximum sprint', () => {
+  const r = new Run(4402)
+  for (let i = 0; i < 36000; i++) {
+    let next: import('./run').Item | undefined
+    for (const items of r.chunks.values())
+      for (const o of items)
+        if (!o.done && o.kind !== 'light' && o.d > r.d && (!next || o.d < next.d)) next = o
+    const target = next && next.x < 0 ? 3 : -3
+    r.step(1 / 120, { ...idle, sprint: true, axis: Math.max(-1, Math.min(1, target - r.x)) })
+  }
+  expect(r.d).toBeGreaterThan(5000)
+  expect(r.hits).toBe(0)
 })

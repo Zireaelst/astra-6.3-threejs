@@ -1,16 +1,51 @@
 import * as T from 'three'
-export const palettes=[
- ['#643f76','#ff8562','#ffe59a','#ffcc82','#ffdca6','#eb9352','#94454c','#472e4a','#ffdc53'],
- ['#100e36','#484296','#6bf2ed','#7975cf','#9885ce','#377b9c','#284775','#191537','#43ffce'],
- ['#532451','#ef4142','#ffbb65','#f98954','#ffb873','#cd4a32','#87253b','#40192e','#ffb32e']
-].map(p=>p.map(c=>new T.Color(c)))
-export const colors=palettes[0].map(c=>c.clone())
-export const time={value:0},forest={value:0}
-export function sky(){
- const mesh=new T.Mesh(new T.SphereGeometry(420,32,20),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{col:{value:colors},clock:time,night:forest},
- vertexShader:`varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`
+export const palettes = [
+  [
+    '#643f76',
+    '#ff8562',
+    '#ffe59a',
+    '#ffcc82',
+    '#ffdca6',
+    '#eb9352',
+    '#94454c',
+    '#472e4a',
+    '#ffdc53',
+  ],
+  [
+    '#100e36',
+    '#484296',
+    '#6bf2ed',
+    '#7975cf',
+    '#9885ce',
+    '#377b9c',
+    '#284775',
+    '#191537',
+    '#43ffce',
+  ],
+  [
+    '#532451',
+    '#ef4142',
+    '#ffbb65',
+    '#f98954',
+    '#ffb873',
+    '#cd4a32',
+    '#87253b',
+    '#40192e',
+    '#ffb32e',
+  ],
+].map((p) => p.map((c) => new T.Color(c)))
+export const colors = palettes[0].map((c) => c.clone())
+export const time = { value: 0 },
+  forest = { value: 0 }
+export function sky() {
+  const mesh = new T.Mesh(
+    new T.SphereGeometry(420, 32, 20),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms: { col: { value: colors }, clock: time, night: forest },
+      vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `
  varying vec3 v;uniform vec3 col[9];uniform float clock,night;
  float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
@@ -42,7 +77,9 @@ export function sky(){
  }
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
- }`
- }))
- mesh.renderOrder=9;return mesh
+ }`,
+    }),
+  )
+  mesh.renderOrder = 9
+  return mesh
 }

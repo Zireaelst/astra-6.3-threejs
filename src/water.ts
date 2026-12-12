@@ -1,16 +1,17 @@
 import * as T from 'three'
-import {time} from './sky'
-import {bend,height,region,span} from './run'
-export function poolCenter(n:number){
- const d=n*span+24
- return {x:bend(d)+(n%2?11:-11),y:height(d)+.06,d}
+import { time } from './sky'
+import { bend, height, region, span } from './run'
+export function poolCenter(n: number) {
+  const d = n * span + 24
+  return { x: bend(d) + (n % 2 ? 11 : -11), y: height(d) + 0.06, d }
 }
-const material=new T.ShaderMaterial({
- uniforms:{clock:time},side:T.DoubleSide,
- vertexShader:`
+const material = new T.ShaderMaterial({
+  uniforms: { clock: time },
+  side: T.DoubleSide,
+  vertexShader: `
  varying vec2 at;
  void main(){at=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
- fragmentShader:`
+  fragmentShader: `
  uniform float clock;
  varying vec2 at;
  void main(){
@@ -22,19 +23,21 @@ const material=new T.ShaderMaterial({
  c+=vec3(.12,.7,.81)*light*max(0.,sin(p.x*1.5+p.y*.2+wave));
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
- }`
+ }`,
 })
-export class Pools extends T.Group{
- private water=Array.from({length:4},()=>{
- const m=new T.Mesh(new T.PlaneGeometry(14,36),material)
- m.rotation.x=-Math.PI/2;this.add(m);return m
- })
- update(d:number){
- const n=Math.floor(d/span)
- this.water.forEach((m,i)=>{
- const a=poolCenter(n+i)
- m.visible=Math.floor(a.d/region)%3===1
- if(m.visible)m.position.set(a.x,a.y,d-a.d)
- })
- }
+export class Pools extends T.Group {
+  private water = Array.from({ length: 4 }, () => {
+    const m = new T.Mesh(new T.PlaneGeometry(14, 36), material)
+    m.rotation.x = -Math.PI / 2
+    this.add(m)
+    return m
+  })
+  update(d: number) {
+    const n = Math.floor(d / span)
+    this.water.forEach((m, i) => {
+      const a = poolCenter(n + i)
+      m.visible = Math.floor(a.d / region) % 3 === 1
+      if (m.visible) m.position.set(a.x, a.y, d - a.d)
+    })
+  }
 }
