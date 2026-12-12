@@ -31,3 +31,43 @@ expect(r.hits).toBe(kind==='pillar'?1:0)
 for(let i=0;i<90;i++)r.step(.01,idle)
 expect(r.stun).toBe(0)
 }})
+import {Input,assign,standard,keys} from './input'
+import {Progress,records} from './save'
+it('swaps bindings and rejects reserved keys',()=>{
+const b={...standard}
+expect(assign(b,'jump','KeyC')).toBe(true)
+expect(b.slide).toBe('Space')
+expect(assign(b,'hide','Escape')).toBe(false)
+keys.add('KeyC')
+expect(new Input().poll(b).hold).toBe(true);keys.clear()
+})
+it('reads analog steer and controller button edges',()=>{
+const pad={buttons:Array.from({length:16},(_,i)=>({pressed:i===0||i===9})),axes:[-.73]}
+const input=new Input()
+expect(input.poll(standard,pad)).toMatchObject({axis:-.73,hold:true,pressed:true,pause:true})
+expect(input.poll(standard,pad)).toMatchObject({pressed:false,pause:false})
+})
+it('banks lifetime deltas once and keeps Zen out of score records',()=>{
+const p=new Progress(),r=new Run(42,true)
+r.d=1300;r.score=1800;r.lights=23
+p.bank(r);p.bank(r)
+expect(records).toMatchObject({total:1300,lights:23,worlds:3,best:0,score:0})
+})
+it('queues a third jump for the next touchdown',()=>{
+const r=new Run()
+r.jumps=2;r.y=.05;r.vy=-2;r.jump()
+for(let i=0;i<10;i++)r.step(1/120,idle)
+expect(r.jumps).toBe(1)
+expect(r.vy).toBeGreaterThan(0)
+})
+it('permits a complete route without taking damage at maximum sprint',()=>{
+const r=new Run(4402)
+for(let i=0;i<36000;i++){
+ let next:import('./run').Item|undefined
+ for(const items of r.chunks.values())for(const o of items)if(!o.done&&o.kind!=='light'&&o.d>r.d&&(!next||o.d<next.d))next=o
+ const target=next&&next.x<0?3:-3
+ r.step(1/120,{...idle,sprint:true,axis:Math.max(-1,Math.min(1,target-r.x))})
+}
+expect(r.d).toBeGreaterThan(5000)
+expect(r.hits).toBe(0)
+})

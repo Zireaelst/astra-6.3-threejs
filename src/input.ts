@@ -11,7 +11,7 @@ export function assign(bindings:typeof standard,action:Action,key:string){
 export class Input{
  private jump=false
  private start=false
- poll(o:typeof standard,pad?:Gamepad):Controls&{pressed:boolean,pause:boolean}{
+ poll(o:typeof standard,pad?:{axes:readonly number[],buttons:readonly {pressed:boolean}[]}):Controls&{pressed:boolean,pause:boolean}{
  const btn=(i:number)=>!!pad?.buttons[i]?.pressed
  const x=pad?.axes[0]||0
  const right=keys.has(o.right)||keys.has('ArrowRight')||btn(15)

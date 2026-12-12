@@ -4,6 +4,7 @@ import {Run,region} from './run'
 export const defaults={...mix,quality:1,cloak:'#ff392b',motion:1,fov:57,pace:10,hud:true}
 const initial={best:0,total:0,lights:0,flow:0,score:0,worlds:1}
 function load<T extends object>(key:string,base:T):T{
+ if(typeof window==="undefined")return {...base}
  try{return {...base,...JSON.parse(localStorage.getItem('afterlight.'+key)||'{}')}}catch{return {...base}}
 }
 export const bindings=load('keys',{...standard})
