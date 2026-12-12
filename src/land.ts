@@ -18,7 +18,7 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  constructor(){super(new T.BufferGeometry(),mat)}
  fill(i:number,seed:number,detail:number){
  this.index=i
- const base=i*span,r=random(seed+Math.imul(373837,i)),biome=Math.floor(base/region+3)%3
+ const base=i*span,r=random(seed+Math.imul(373837,i)),biome=Math.max(0,Math.floor(base/region))%3
  const c=palettes[biome],forest=biome===1,desert=biome===2
  const pos:number[]=[],col:number[]=[],winds:number[]=[]
  function point(a:P,color:C,w=0){pos.push(...a);col.push(color.r,color.g,color.b);winds.push(w)}
@@ -34,10 +34,15 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  const d=base+s,x=bend(d)+a,f=Math.max(0,Math.abs(a)-4)
  return [x,height(d)+f*(.19+.165*Math.sin(.23*x+.082*d)+.132*Math.cos(.16*x-.12*d))+.09*Math.sin(x*2+d)*clamp(f),-s]
  }
+ function tint(s:number,j:number){
+ const f=clamp(((Math.max(0,base+s)%region)-region+130)/130)
+ const b=Math.floor(Math.max(0,base+s)/region)%3
+ return palettes[b][j].clone().lerp(palettes[(b+1)%3][j],f*f*(3-2*f))
+ }
  const cols=[-85,-54,-38,-27,-20,-14,-10,-8,-6,-5,-4,-2,0,2,4,5,6,8,10,14,20,27,38,54,85]
  for(let s=0;s<span;s+=2)for(let j=1;j<cols.length;j++){
  const a=cols[j-1],b=cols[j],trail=Math.abs((a+b)/2)<4
- const color=trail?c[4]:c[5].clone().lerp(c[6],.35+.3*Math.sin(a*.6+s*.19))
+ const color=trail?tint(s,4):tint(s,5).lerp(tint(s,6),.35+.3*Math.sin(a*.6+s*.19))
  const light=trail?.84+.09*Math.cos(s*.25+a*.73):.84+.24*Math.cos(a*.45-s*.31)
  const p=ground(a,s),q=ground(b,s),u=ground(b,s+2),v=ground(a,s+2)
  tri(p,q,u,shade(color,light+r()*.09));tri(p,u,v,shade(color,light+r()*.09))
@@ -46,15 +51,17 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  const s=r()*span,a=(r()-.5)*9,[x,y,z]=ground(a,s),w=.018+r()**4*.38
  tri([x-w,y+.045,z],[x+w,y+.045,z],[x,y+.045,z-w*.6],shade(c[5],.65+r()))
  }
+
+ const grass=random(i+643)
  for(let j=0;j<detail*(desert?.16:1);j++){
- const s=r()*span,a=(3.75+16*r()**2)*(r()<.5?-1:1)
- const [x,y,z]=ground(a,s),h=.1+r()*.66,w=.045+.12*r()
- const color=shade(r()<.22?c[8]:c[5],.5+r()*1.1)
+ const s=grass()*span,a=(3.75+16*grass()**2)*(grass()<.5?-1:1)
+ const [x,y,z]=ground(a,s),h=.1+grass()*.66,w=.045+.12*grass()
+ const color=shade(grass()<.22?tint(s,8):tint(s,5),.5+grass()*1.1)
  point([x-w,y-.16,z],c[6]);point([x+w,y-.16,z],color);point([x+h*.48,y+h,z],color,h*.67)
  }
  for(let j=0;j<90;j++){
  const a=(r()<.5?-1:1)*(4.6+32*r()**2),[x,y,z]=ground(a,r()*48),w=.13+r()**3*Math.abs(a)*.22
- tower(x,y-w*.65,z,w,w*(1.1+r()),w*.57,c[6],5,w*.4)
+ tower(x,y-w*.65,z,w,w*(.86+r()*.7),w*(.13+r()*.56),c[6],5,w*(r()-.5))
  if(forest&&j%2){
  tower(x,y,z,.12,1,.07,c[8],5)
  tower(x,y+.78,z,.6,.43,.19,shade(c[8],1.6),7)
@@ -74,7 +81,7 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  v(j,0);v(j,1);v(j+1,1);v(j,0);v(j+1,1);v(j+1,0)
  }}
  }
- for(let j=0;j<(forest?34:8);j++){
+ for(let j=0;j<(forest?29:5);j++){
  const [x,y,z]=ground((j%2?1:-1)*(10+r()*48),r()*48),h=6+28*r(),w=1+3*r()
  if(forest){
  tower(x,y-3,z,w,h,w*.41,c[7],7,2)

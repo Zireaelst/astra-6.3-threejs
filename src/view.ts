@@ -1,0 +1,88 @@
+import * as T from 'three'
+import {Run,bend,height,region,span,clamp,damp} from './run'
+import {sky,colors,palettes,forest,time} from './sky'
+import {Land} from './land'
+import {Traveler} from './traveler'
+const gem=new T.OctahedronGeometry(),block=new T.BoxGeometry()
+function mesh(g:T.BufferGeometry,color:number){return new T.Mesh(g,new T.MeshBasicMaterial({color}))}
+function prop(kind:string){
+ const group=new T.Group()
+ function box(x:number,y:number,w:number,h:number,color:number){
+ const m=mesh(block,color);m.position.set(x,y,0);m.scale.set(w,h,.74);group.add(m);return m}
+ if(kind==='light'){
+ const m=mesh(gem,0xfffbd1);m.scale.set(.19,.38,.19);group.add(m)
+ const ring=mesh(new T.TorusGeometry(.32,.018,5,24),0xffaf24);group.add(ring)
+ }else{
+ const arch=kind==='arch',pillar=kind==='pillar'
+ const y=arch?1.96:pillar?1.32:.49,w=pillar?1.85:3.82,h=pillar?3:1.23
+ box(0,y,w,h,0x392542);box(0,y+h/2-.11,w+.08,.12,0xffbf43)
+ if(arch)for(const s of [-1,1])box(s*1.82,.65,.22,1.6,0x392542)
+ for(const s of [-1,1])box(s*.16,y,.46,.095,0xffe28d).rotation.z=s*(arch?.61:-.61)
+ }
+ return group
+}
+export type Options={quality:number,fov:number,motion:number,cloak:string}
+export class View{
+ scene=new T.Scene();cam=new T.PerspectiveCamera(57,1,.055,530)
+ renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
+ hero=new Traveler();sky=sky();land=Array.from({length:8},()=>new Land())
+ fog=new T.FogExp2(0xffcc82,.011)
+ pool=new Map<string,T.Group[]>()
+ particles=new T.BufferGeometry()
+ shadow=mesh(new T.CircleGeometry(1,24),0x4c1c39)
+ light=new T.DirectionalLight(0xffdfaa,2.5)
+ constructor(){
+ this.scene.fog=this.fog;this.light.position.set(6,9,-4)
+ this.shadow.rotation.x=-Math.PI/2;this.shadow.material.transparent=true
+ this.scene.add(this.sky,this.hero,this.light,...this.land,this.shadow,new T.HemisphereLight(0xfff1e2,0xf98781,2))
+ const points=new T.Points(this.particles,new T.PointsMaterial({size:.05,color:0xfff5aa,transparent:true,opacity:.82}))
+ this.particles.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(600*3),3))
+ points.frustumCulled=false;this.scene.add(points)
+ document.body.prepend(this.renderer.domElement)
+ }
+ resize(q:number){
+ this.renderer.setPixelRatio(Math.min(devicePixelRatio,[.7,1,1.5,2][q]))
+ this.renderer.setSize(innerWidth,innerHeight)
+ this.cam.aspect=innerWidth/innerHeight;this.cam.updateProjectionMatrix()
+ this.land.forEach(l=>l.index=-100)
+ }
+ draw(r:Run,dt:number,idle:boolean,o:Options,snap=false){
+ const d=r.d,t=time.value+=dt,b=Math.floor(d/region)%3,f=clamp((d%region-region+130)/130),blend=f*f*(3-2*f)
+ colors.forEach((c,i)=>c.copy(palettes[b][i]).lerp(palettes[(b+1)%3][i],blend))
+ forest.value=b===0?blend:b===1?1-blend:0
+ this.fog.color.copy(colors[3]);this.fog.density=.0105+.006*forest.value
+ this.light.color.copy(colors[2])
+ for(let i=Math.floor(d/span)-1;i<=Math.floor(d/span)+6;i++){
+ const land=this.land[(i+8)%8]
+ if(land.index!==i)land.fill(i,r.seed,[1200,3200,5200,8000][o.quality])
+ land.position.z=d-i*span
+ }
+ const counts:Record<string,number>={}
+ for(const items of r.chunks.values())for(const item of items){
+ const {kind,x,d:s}=item
+ if(s-d>115||s-d< -1||item.done&&kind==='light'||idle)continue
+ if(!this.pool.has(kind))this.pool.set(kind,[])
+ const arr=this.pool.get(kind)!,index=counts[kind]||0;counts[kind]=index+1
+ if(!arr[index]){arr.push(prop(kind));this.scene.add(arr[index])}
+ const m=arr[index];m.visible=true;m.position.set(x+bend(s),height(s)+(kind==='light'?1.19+.15*Math.sin(t*3+s):0),d-s)
+ if(kind==='light')m.rotation.y=t*2+s
+ }
+ for(const [key,arr] of this.pool)for(let j=counts[key]||0;j<arr.length;j++)arr[j].visible=false
+ const x=bend(d)+r.x,y=height(d)
+ this.hero.position.set(x,y+r.y,0);this.hero.animate(r,t,dt,idle,o.cloak)
+ this.shadow.position.set(x-.22,y+.053,.34);this.shadow.scale.set(.56,1.16,1);this.shadow.material.opacity=.38/(1+r.y)
+ const p=this.particles.attributes.position
+ for(let j=0;j<p.count;j++)p.setXYZ(j,Math.sin(j*52.2)*17+Math.cos(t+j),.6+Math.sin(j*157+t*.37)*5+4,6-(j*7.31+1000000-d-t*(.6+r.flow))%42)
+ p.needsUpdate=true
+ const cam=this.cam,k=snap?1:1-Math.exp(-dt*7)
+ cam.position.x+=(x+(idle?-3.5:0)-cam.position.x)*k
+ cam.position.y+=(y+(idle?2.05:2.85)+r.y*.45-cam.position.y)*k
+ cam.position.z=idle?6.1:5.2+.046*r.speed
+ cam.fov=idle?53:damp(cam.fov,o.fov+(r.speed-10)*.88*o.motion,5,dt)
+ cam.updateProjectionMatrix()
+ cam.lookAt(idle?cam.position.x+.46:bend(d+9)+r.x*.74,cam.position.y-(idle?.58:2.37)+r.land*o.motion, -10)
+ cam.rotateZ(-r.vx*.005*o.motion)
+ this.sky.position.copy(cam.position)
+ this.renderer.render(this.scene,cam)
+ }
+}
