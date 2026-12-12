@@ -1,3 +1,4 @@
+import {soft,glow,Wake} from './effects'
 import * as T from 'three'
 import {Run,bend,height,region,span,clamp,damp} from './run'
 import {sky,colors,palettes,forest,time} from './sky'
@@ -12,13 +13,26 @@ function prop(kind:string){
  const m=mesh(block,color);m.position.set(x,y,0);m.scale.set(w,h,.74);group.add(m);return m}
  if(kind==='light'){
  const m=mesh(gem,0xfffbd1);m.scale.set(.19,.38,.19);group.add(m)
- const ring=mesh(halo,0xffaf24);group.add(ring)
+ const ring=mesh(halo,0xffaf24);group.add(ring,glow(0xffaf34,1.62))
  }else{
  const arch=kind==='arch',pillar=kind==='pillar'
  const y=arch?1.96:pillar?1.32:.49,w=pillar?1.85:3.82,h=pillar?3:1.23
- box(0,y,w,h,0x392542);box(0,y+h/2-.11,w+.08,.12,0xffbf43)
- if(arch)for(const s of [-1,1])box(s*1.82,.65,.22,1.6,0x392542)
- for(const s of [-1,1])box(s*.16,y,.46,.095,0xffe28d).rotation.z=s*(arch?.61:-.61)
+ box(0,y,w,h,0x362340)
+ const accent=pillar?0xff7253:0xffcd63
+ for(const side of [-1,1]){
+ box(0,y+side*(h/2-.12),w+.06,.064,accent).scale.z=.81
+ box(side*(w/2-.18),y,.19,h+.06,0x674256).scale.z=.83
+ if(arch)box(side*1.82,.65,.22,1.6,0x392542)
+ const arrow=box(side*(pillar?.23:.15),y,.41,.082,accent)
+ arrow.position.z=.39;arrow.rotation.z=pillar?0:side*(arch?.61:-.61)
+ if(pillar){
+ arrow.rotation.z=side*.8;arrow.position.x=0
+ box(0,y+side*.77,.086,.61,accent).position.z=.39
+ }
+ }
+ if(pillar){
+ const crown=mesh(gem,0x66384d);crown.position.y=y+h/2;crown.scale.set(1.27,.74,.55);group.add(crown)
+ }
  }
  return group
 }
@@ -30,12 +44,13 @@ export class View{
  fog=new T.FogExp2(0xffcc82,.011)
  pool=new Map<string,T.Group[]>()
  particles=new T.BufferGeometry()
+ wake=new Wake()
  shadow=mesh(new T.CircleGeometry(1,24),0x4c1c39)
  light=new T.DirectionalLight(0xffdfaa,2.5)
  constructor(){
  this.scene.fog=this.fog;this.light.position.set(6,9,-4)
- this.shadow.rotation.x=-Math.PI/2;this.shadow.material.transparent=true
- this.scene.add(this.sky,this.hero,this.light,...this.land,this.shadow,new T.HemisphereLight(0xfff1e2,0xf98781,2))
+ this.shadow.rotation.x=-Math.PI/2;this.shadow.material.transparent=true;this.shadow.material.map=soft
+ this.scene.add(this.wake,this.sky,this.hero,this.light,...this.land,this.shadow,new T.HemisphereLight(0xfff1e2,0xf98781,2))
  const points=new T.Points(this.particles,new T.PointsMaterial({size:.05,color:0xfff5aa,transparent:true,opacity:.82}))
  this.particles.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(600*3),3))
  points.frustumCulled=false;this.scene.add(points)
@@ -73,7 +88,9 @@ export class View{
  for(const [key,arr] of this.pool)for(let j=counts[key]||0;j<arr.length;j++)arr[j].visible=false
  const x=bend(d)+r.x,y=height(d)
  this.hero.position.set(x,y+r.y,0);this.hero.animate(r,t,dt,idle,o.cloak)
- this.shadow.position.set(x-.22,y+.053,.34);this.shadow.scale.set(.56,1.16,1);this.shadow.material.opacity=.38/(1+r.y)
+ this.shadow.position.set(x-.15,y+.065,.24);this.shadow.scale.set(.94,1.42,1);this.shadow.material.opacity=.82/(1+r.y)
+ this.shadow.rotation.x=-Math.PI/2+Math.atan((height(d+1)-height(d-1))*.5)
+ this.wake.update(r,x,y+r.y)
  const p=this.particles.attributes.position
  for(let j=0;j<p.count;j++)p.setXYZ(j,Math.sin(j*52.2)*17+Math.cos(t+j),.6+Math.sin(j*157+t*.37)*5+4,6-(j*7.31+1000000-d-t*(.6+r.flow))%42)
  p.needsUpdate=true

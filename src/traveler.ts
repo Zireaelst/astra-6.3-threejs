@@ -41,8 +41,22 @@ export class Traveler extends T.Group{
  const cape=new T.Mesh(this.cloth,this.fabric)
  const colors=[]
  for(let j=0;j<=20;j++)for(let i=0;i<=10;i++){
- const f=i===0||i===10||j===19||Math.abs(i-5)+Math.abs(j-6)===3
- colors.push(...(f?[2.6,13,4]:[.58+.4*Math.cos(i*2+j*.12),.5,.7]))
+ const f=.64+.34*Math.cos(i*2+j*.12)
+ colors.push(f,f,f)
+ }
+ this.fabric.onBeforeCompile=shader=>{
+ shader.vertexShader='varying vec2 clothUV;\n'+shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nclothUV=uv;')
+ shader.fragmentShader='varying vec2 clothUV;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+ #include <color_fragment>
+ vec2 q=abs(clothUV-vec2(.5,.66));
+ float diamond=q.x+q.y*1.12;
+ float edge=min(.5-q.x,clothUV.y);
+ float gold=max(1.-smoothstep(.009,.018,abs(diamond-.165)),1.-smoothstep(.02,.028,edge));
+ gold=max(gold,1.-smoothstep(.004,.01,abs(edge-.054)));
+ gold=max(gold,1.-smoothstep(.07,.085,q.x*1.8+q.y));
+ gold=max(gold,step(.18,clothUV.y)*step(clothUV.y,.54)*(1.-smoothstep(.005,.012,q.x)));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.56,.116),gold);
+ `)
  }
  this.cloth.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  cape.frustumCulled=false;t.add(cape)
@@ -55,7 +69,7 @@ export class Traveler extends T.Group{
  this.spread=damp(this.spread,+r.glide,7,dt)
  const crouch=r.slide?.5:r.stun?.29:r.land*.65
  const y=.89+Math.abs(stride)*.085+.023*Math.sin(t*3)-crouch
- this.torso.position.y=y;this.torso.rotation.x=damp(this.torso.rotation.x,-.16*speed-.7*this.spread-crouch,14,dt)
+ this.torso.position.y=y;this.torso.rotation.x=damp(this.torso.rotation.x,-.1*speed-.7*this.spread-crouch,14,dt)
  this.rotation.z=damp(this.rotation.z,-r.vx*.023,10,dt)
  for(let i=0;i<2;i++){
  const a=this.arms[i],l=this.legs[i],sign=i?1:-1
@@ -67,13 +81,13 @@ export class Traveler extends T.Group{
  const p=this.cloth.attributes.position
  for(let j=0;j<=20;j++)for(let i=0;i<=10;i++){
  const u=i/5-1,v=j/20
- p.setXYZ(j*11+i,u*(.34+v*.47+1.35*this.spread*v)+v*.16*Math.sin(4*v-3*t),.47-v*(1.14-.48*speed-crouch-.3*this.spread)+.045*v*Math.cos(i*1.6-t*5),.31-.22*u*u+v*(.33+speed*.96+.1*Math.sin(i*2+t*6-v*7)))
+ p.setXYZ(j*11+i,u*(.34+v*.47+1.35*this.spread*v)+v*.16*Math.sin(4*v-3*t),.47-v*(1.07-.53*speed-crouch-.3*this.spread)+.045*v*Math.cos(i*1.6-t*5),.31-.22*u*u+v*(.33+speed*.96+.1*Math.sin(i*2+t*6-v*7)))
  }
  p.needsUpdate=true
  const q=(this.torso.getObjectByName('silk') as T.Mesh).geometry.attributes.position
  for(let j=0;j<=28;j++)for(let i=0;i<2;i++){
  const v=j/28
- q.setXYZ(j*2+i,.12+v*(1.32+.31*Math.sin(v*5-t*2)-r.vx*.07),.5+i*(.11-.055*v)+v*(.26*Math.cos(v*8-t*4)-.14),.32+v*(.63+speed*.98+r.flow*.36))
+ q.setXYZ(j*2+i,.12+v*(1.08+.31*Math.sin(v*5-t*2)-r.vx*.07),.5+i*(.11-.055*v)+v*(.26*Math.cos(v*8-t*4)-.14),.32+v*(.63+speed*.98+r.flow*.36))
  }q.needsUpdate=true
  }
 }

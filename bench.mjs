@@ -2,6 +2,7 @@ import {chromium} from 'playwright'
 const browser=await chromium.launch()
 try{
 const page=await browser.newPage({viewport:{width:960,height:540}})
+if(process.env.LOW)await page.addInitScript(()=>localStorage.setItem('afterlight.settings',JSON.stringify({quality:0})))
 await page.goto('http://localhost:5173/?qa')
 await page.waitForFunction(()=>window.inspectRun)
 console.log(browser.version(),await page.evaluate(()=>{

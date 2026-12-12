@@ -12,7 +12,8 @@ function show(next:Screen){
  render(screen,r);dirty=true;acc=0;save()
 }
 function start(zen:boolean){
- r=new Run(Math.floor(Math.random()*0xffffff),zen,audio.cue);progress=new Progress()
+ const fixed=import.meta.env.DEV?Number(new URLSearchParams(location.search).get('seed')):0
+ r=new Run(fixed||Math.floor(Math.random()*0xffffff),zen,audio.cue);progress=new Progress()
  inRun=true;show('play')
 }
 function action(id:string){
