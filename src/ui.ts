@@ -1,3 +1,5 @@
+import {label,type Action} from './input'
+import {bindings} from './save'
 import {Run,names,region} from './run'
 import {settings as o,records as a} from './save'
 export const main=document.querySelector('main')!
@@ -28,7 +30,7 @@ export function render(screen:Screen,r:Run){
  play:'<div class="hud"></div><div class="hint"></div>',
  pause:panel('Paused',stats(r)+button('resume','Resume')+button('settings','Settings')+button('controls','Controls')+button('restart','Restart')+button('finish','End run'),false),
  results:panel(r.zen?'Zen passage':'Journey complete',stats(r)+button('restart','Run again')+button('title','Main menu'),false),
- controls:panel('Controls',[['Move','A / D   or   ← / →'],['Jump twice','Space × 2'],['Glide','Hold Space in air'],['Sprint & vault low walls','Shift'],['Slide / fast fall','C or Ctrl'],['Hide interface','H'],['Pause','Esc']].map(([k,v])=>row(k,v)).join('')+'<p>Sidestep tall pillars. Jump low walls and slide under arches. Collect light and pass close to ruins to build flow.</p>'),
+ controls:panel('Controls',Object.entries({left:'Move left',right:'Move right',jump:'Jump / hold to glide',sprint:'Sprint & vault',slide:'Slide / dive',hide:'Toggle HUD'}).map(([k,v])=>`<div class="binding">${v}${button('key-'+k,label(bindings[k as Action]))}</div>`).join('')+`<p id="guide">Select a key to rebind it. Arrows and Ctrl always work. Press Esc to pause. Jump twice for extra height.</p><p>Gamepad · Left stick to steer, A to jump, B to slide, RT to sprint and Start to pause.</p>`+button('resetKeys','Restore defaults')),
  records:panel('Records',row('Longest journey',num(a.best)+' m')+row('High score',num(a.score))+row('Peak flow',Math.round(a.flow*100)+'%')+row('Lifetime travel',num(a.total)+' m')+row('Light fragments',num(a.lights))+'<p>'+names.slice(0,a.worlds).join(' · ')+'</p>'+row('Cloak',`<select data-key="cloak">${['Ember','Glacier','Amethyst','Sunrise'].map((label,j)=>{
  const color=['#ff392b','#36dcfb','#ae65ff','#ffbe25'][j],cost=[0,25,75,150][j]
  return `<option value="${color}" ${o.cloak===color?'selected':''} ${a.lights<cost?'disabled':''}>${label} ${a.lights<cost?'· '+cost+' light':''}</option>`
@@ -42,7 +44,7 @@ export function hud(r:Run){
  main.hidden=!o.hud
  if(main.hidden)return
  const h=main.firstElementChild!,hint=main.lastElementChild!
- const message=r.stun?'Recovering':r.d%region<42?names[Math.floor(r.d/region)%3]:r.d<95&&!r.zen?'Space  ·  Jump     /     Shift  ·  Vault':r.d<152&&!r.zen?'C  ·  Slide     /     Hold Space  ·  Glide':''
+ const message=r.stun?'Recovering':r.d%region<42?names[Math.floor(r.d/region)%3]:r.d<95&&!r.zen?label(bindings.jump)+'  ·  Jump     /     '+label(bindings.sprint)+'  ·  Vault':r.d<152&&!r.zen?label(bindings.slide)+'  ·  Slide     /     Hold '+label(bindings.jump)+'  ·  Glide':''
  if(hint.textContent!==message)hint.textContent=message
  h.innerHTML=r.zen?'':`<div>${num(r.d)} <small>m</small></div><div><small>FLOW</small> ×${(1+4*r.flow).toFixed(1)}<i style="--flow:${r.flow*100}%"></i></div><div>✧ ${r.lights}</div>`
 }

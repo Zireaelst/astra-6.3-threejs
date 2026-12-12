@@ -1,3 +1,4 @@
+import {standard} from './input'
 import {mix} from './sound'
 import {Run,region} from './run'
 export const defaults={...mix,quality:1,cloak:'#ff392b',motion:1,fov:57,pace:10,hud:true}
@@ -5,9 +6,10 @@ const initial={best:0,total:0,lights:0,flow:0,score:0,worlds:1}
 function load<T extends object>(key:string,base:T):T{
  try{return {...base,...JSON.parse(localStorage.getItem('afterlight.'+key)||'{}')}}catch{return {...base}}
 }
+export const bindings=load('keys',{...standard})
 export const settings=load('settings',defaults),records=load('records',initial)
 export function save(){
- try{for(const [key,obj] of Object.entries({settings,records}))localStorage.setItem('afterlight.'+key,JSON.stringify(obj))}catch{ /* Private sessions can still play. */ }
+ try{for(const [key,obj] of Object.entries({settings,records,keys:bindings}))localStorage.setItem('afterlight.'+key,JSON.stringify(obj))}catch{ /* Private sessions can still play. */ }
 }
 export class Progress{
  distance=0;lights=0

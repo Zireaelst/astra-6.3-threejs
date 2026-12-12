@@ -1,14 +1,17 @@
+import {Input,keys,standard,assign,type Action} from './input'
+import {bindings} from './save'
 import './style.css'
 import {View} from './view'
 import {Run} from './run'
 import {Progress,save,settings as o} from './save'
 import {Sound} from './sound'
 import {main,render,hud,type Screen} from './ui'
-const v=new View(),audio=new Sound(),keys=new Set<string>()
+const v=new View(),audio=new Sound(),input=new Input()
+let capture:Action|undefined
 let r=new Run(),progress=new Progress(),screen:Screen='title',inRun=false,dirty=true
 let last=performance.now(),acc=0,lastSave=0,lastHud=0
 function show(next:Screen){
- keys.clear();screen=next;main.hidden=false
+ capture=undefined;keys.clear();screen=next;main.hidden=false
  render(screen,r);dirty=true;acc=0;save()
 }
 function start(zen:boolean){
@@ -18,7 +21,13 @@ function start(zen:boolean){
 }
 function action(id:string){
  audio.start()
+ if(id.startsWith('key-')){
+ capture=id.slice(4) as Action
+ document.getElementById('guide')!.textContent='Press a letter, number, Space or Shift. Esc cancels. Duplicate keys will swap.'
+ return
+ }
  switch(id){
+ case 'resetKeys':Object.assign(bindings,standard);show('controls');break
  case 'journey':case 'zen':case 'restart':start(id==='zen'||id==='restart'&&r.zen);break
  case 'controls':case 'settings':case 'records':show(id);break
  case 'resume':show('play');break
@@ -45,6 +54,11 @@ main.onpointerover=e=>{const b=(e.target as Element).closest('nav button');if(b)
 onkeydown=e=>{
  if(e.metaKey||e.altKey)return
  const k=e.code
+ if(capture){
+ e.preventDefault()
+ if(k==='Escape'||assign(bindings,capture,k))show('controls')
+ return
+ }
  if(screen==='title'&&['ArrowUp','ArrowDown','Enter','Space'].includes(k)&&!(e.target instanceof HTMLButtonElement)){
  e.preventDefault()
  const buttons=Array.from(main.querySelectorAll<HTMLButtonElement>('nav button')),i=buttons.findIndex(b=>b.classList.contains('active'))
@@ -59,8 +73,8 @@ onkeydown=e=>{
  if(screen!=='play')return
  if(k==='Space'||k.startsWith('Arrow'))e.preventDefault()
  keys.add(k)
- if(!e.repeat&&k==='Space')r.jump()
- if(!e.repeat&&k==='KeyH'){o.hud=!o.hud;save()}
+ if(!e.repeat&&k===bindings.jump)r.jump()
+ if(!e.repeat&&k===bindings.hide){o.hud=!o.hud;save()}
 }
 onkeyup=e=>keys.delete(e.code)
 onblur=()=>{if(screen==='play')show('pause')}
@@ -68,13 +82,18 @@ onpagehide=save
 onresize=()=>{v.resize(o.quality);dirty=true}
 v.resize(o.quality)
 show('title')
-const down=(...codes:string[])=>codes.some(k=>keys.has(k))
 function tick(now:number){
  const dt=Math.min(.15,(now-last)/1000);last=now
+ const pad=navigator.getGamepads?.()[0]
+ const c=input.poll(bindings,pad?.mapping==='standard'?pad:undefined)
+ if(c.pause){
+ if(screen==='play')show('pause')
+ else if(screen==='pause')show('play')
+ }
  const playing=screen==='play'
  if(playing){
  acc+=dt
- const c={axis:+down('KeyD','ArrowRight')- +down('KeyA','ArrowLeft'),sprint:down('ShiftLeft','ShiftRight'),hold:down('Space'),slide:down('KeyC','ControlLeft','ControlRight')}
+ if(c.pressed)r.jump()
  while(acc>=1/120){r.step(1/120,c,o.pace);acc-=1/120}
  progress.bank(r)
  if(now-lastSave>3000){save();lastSave=now}

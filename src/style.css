@@ -33,3 +33,6 @@ i{display:block;background:linear-gradient(90deg,#ffdf87 var(--flow),#fff5 var(-
 .hint{position:absolute;top:17%;font-size:14px;letter-spacing:.32em;text-align:center;white-space:pre;animation:appear 1s}
 @keyframes appear{from{opacity:0}to{opacity:1}}@keyframes shine{to{filter:drop-shadow(0 0 6px #ffdc90)}}
 @media(max-aspect-ratio:6/5){.brand{width:78%;left:11%}h1{font-size:8vw}.title{background:#22132888}footer span{display:none}footer{justify-content:center}}
+.binding{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #fff2}
+.binding button:first-of-type{margin:0;border:1px solid #fff4;border-radius:4px;padding:6px 10px;font-size:11px}
+.binding button:hover{background:#ffffff16}
