@@ -66,3 +66,15 @@ Quality controls grass density and internal resolution. Try Low on integrated gr
 ## Status
 
 Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](ROADMAP.md) for validation and remaining work. DUNES is gated on base-game polish.
+
+## Verification tools
+
+| Command | Purpose |
+| --- | --- |
+| npm run qa | Exercise the running dev build, including menu input, a saved binding, movement and distant chunk seeks |
+| node bench.mjs | Sample a short Zen run at 960 × 540. Set LOW=1 for the lower preset |
+| node soak.mjs | Run through four regions at Zen pace 19 and sample audio peaks, frame times and geometry counts |
+| node production.mjs | Check the built game at three aspect ratios with npm run preview active on port 4173 |
+| DRAFT=1 node capture.mjs | Save a small review set under .qa. Omit DRAFT to replace the full-resolution gallery |
+
+Keep the server running without source edits during measurements. The browser harness uses isolated Chromium profiles and a fixed seed for the gallery. The production game excludes distance-seek helpers.
