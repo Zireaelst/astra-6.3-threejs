@@ -45,7 +45,9 @@ export class Sound{
  set(this.effects.gain,o.effects/100)
  set(this.wind.gain,o.ambient/100*(.19+r.speed*.018))
  const b=Math.floor(r.d/region)%3
- set(this.filter.frequency,[490,960,300][b]+r.speed*11)
+ const f=Math.max(0,1-(region-r.d%region)/130)
+ const wind=[490,960,300]
+ set(this.filter.frequency,wind[b]*(1-f)+wind[(b+1)%3]*f+r.speed*11)
  if(this.next>now)return
  this.next=now+(r.zen?.84:.73-r.flow*.14)
  const j=this.beat++%32,base=146.83*2**([0,-5,-2,-7][Math.floor(j/8)]/12)
@@ -57,6 +59,8 @@ export class Sound{
  if(j%2===0||r.flow>.7){
  const f=293.66*2**((melody[(Math.floor(j/2)+5*b)%16]+(b===1?12:0))/12)
  this.tone(f,3.6,.041+.028*r.flow,.13,this.music)
+ if(b===1)this.tone(f*1.5,2.6,.026,.29,this.music)
+ if(b===2&&j%4===0)this.tone(base/2,1.6,.13,.06,this.music,base*.49)
  this.tone(f*2.001,1.8,.009,.07,this.music)
  }
  }

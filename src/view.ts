@@ -1,3 +1,4 @@
+import {Pools} from './water'
 import {soft,glow,Wake} from './effects'
 import * as T from 'three'
 import {Run,bend,height,region,span,clamp,damp} from './run'
@@ -44,14 +45,14 @@ export class View{
  fog=new T.FogExp2(0xffcc82,.011)
  pool=new Map<string,T.Group[]>()
  particles=new T.BufferGeometry()
- wake=new Wake()
+ pools=new Pools();wake=new Wake()
  shadow=mesh(new T.CircleGeometry(1,24),0x4c1c39)
  light=new T.DirectionalLight(0xffdfaa,2.5)
  constructor(){
  this.scene.fog=this.fog;this.light.position.set(6,9,-4)
  this.shadow.rotation.x=-Math.PI/2;this.shadow.material.transparent=true;this.shadow.material.map=soft
- this.scene.add(this.wake,this.sky,this.hero,this.light,...this.land,this.shadow,new T.HemisphereLight(0xfff1e2,0xf98781,2))
- const points=new T.Points(this.particles,new T.PointsMaterial({size:.05,color:0xfff5aa,transparent:true,opacity:.82}))
+ this.scene.add(this.pools,this.wake,this.sky,this.hero,this.light,...this.land,this.shadow,new T.HemisphereLight(0xfff1e2,0xf98781,2))
+ const points=new T.Points(this.particles,new T.PointsMaterial({size:.086,map:soft,color:0xfff5aa,transparent:true,opacity:.82}))
  this.particles.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(600*3),3))
  points.frustumCulled=false;this.scene.add(points)
  document.body.prepend(this.renderer.domElement)
@@ -90,9 +91,10 @@ export class View{
  this.hero.position.set(x,y+r.y,0);this.hero.animate(r,t,dt,idle,o.cloak)
  this.shadow.position.set(x-.15,y+.065,.24);this.shadow.scale.set(.94,1.42,1);this.shadow.material.opacity=.82/(1+r.y)
  this.shadow.rotation.x=-Math.PI/2+Math.atan((height(d+1)-height(d-1))*.5)
- this.wake.update(r,x,y+r.y)
+ this.pools.update(d);this.wake.update(r,x,y+r.y)
+ const dust=b===2?1-blend:b===1?blend:0
  const p=this.particles.attributes.position
- for(let j=0;j<p.count;j++)p.setXYZ(j,Math.sin(j*52.2)*17+Math.cos(t+j),.6+Math.sin(j*157+t*.37)*5+4,6-(j*7.31+1000000-d-t*(.6+r.flow))%42)
+ for(let j=0;j<p.count;j++)p.setXYZ(j,Math.sin(j*52.2)*17+Math.cos(t+j)+dust*3*Math.sin(t*2+j),.6+Math.sin(j*157+t*(.37+.22*forest.value))*5+4,6-(j*7.31+1000000-d-t*(.6+r.flow))%42)
  p.needsUpdate=true
  const cam=this.cam,k=snap?1:1-Math.exp(-dt*7)
  cam.position.x+=(x+(idle?-3.5:0)-cam.position.x)*k

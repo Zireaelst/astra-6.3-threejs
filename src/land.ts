@@ -1,3 +1,4 @@
+import {guardian} from './guardians'
 import * as T from 'three'
 import {bend,height,random,span,region,clamp} from './run'
 import {palettes,time} from './sky'
@@ -51,18 +52,20 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  const a=(r()<.5?-1:1)*(4.6+32*r()**2),[x,y,z]=ground(a,r()*48),w=.13+r()**3*Math.abs(a)*.22
  tower(x,y-w*.65,z,w,w*(.86+r()*.7),w*(.13+r()*.56),c[6],5,w*(r()-.5))
  if(forest&&j%2){
- tower(x,y,z,.12,1,.07,c[8],5)
- tower(x,y+.78,z,.6,.43,.19,shade(c[8],1.6),7)
+ const f=.42+r()*1.5
+ tower(x,y,z,.12*f,f,.07*f,c[8],5)
+ tower(x,y+.78*f,z,.6*f,.43*f,.19*f,shade(c[8],1.6),7)
+ tower(x,y+.75*f,z,.6*f,.055*f,.6*f,shade(c[8],3),7)
  }}
  function monument(x:number,y:number,z:number,h:number,w:number){
- tower(x,y-3,z,w*1.42,4,w*1.32,stone)
+ tower(x,y-9,z,w*1.42,10,w*1.32,stone)
  tower(x,y,z,w,h,w*.69,c[7])
  for(const k of [.12,.74,.79,.92])tower(x,y+h*k,z,w*(1.1-.31*k),h*.026,w*(1.1-.31*k),k===.79?gold:stone)
  tower(x,y+h,z,w*.86,h*.11,.04,c[7])
  const front=z+w*.74
  quad([x-.045,y+h*.35,front],[x+.045,y+h*.35,front],[x+.045,y+h*.7,front],[x-.045,y+h*.7,front],gold)
  quad([x,y+h*.68,front],[x+w*.21,y+h*.59,front],[x,y+h*.5,front],[x-w*.21,y+h*.59,front],gold)
- if(!forest){
+ if(!forest&&!desert){
  for(let j=0;j<12;j++){
  const p=(k:number,b:number):P=>[x+k*w*.25,y+h*.75-w*(.55*b+.04*k+.21*Math.sin(k*.58)+k*k*.004),front+.04]
  const v=(k:number,b:number)=>point(p(k,b),red,k*.07)
@@ -70,21 +73,30 @@ export class Land extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
  }}
  }
  for(let j=0;j<(forest?29:5);j++){
- const [x,y,z]=ground((j%2?1:-1)*(10+r()*48),r()*48),h=6+28*r(),w=1+3*r()
+ const [x,y,z]=ground((j%2?1:-1)*(13+r()*41),r()*48),h=10+24*r(),w=1+3*r()
  if(forest){
- tower(x,y-3,z,w,h,w*.41,c[7],7,2)
+ tower(x,y-10,z,w,h+8,w*.41,c[7],7,2)
+ for(const side of [-1,1]){
+ tower(x+side*w*1.6,y-3,z,w*.57,6,w*.25,c[7],5,-side*w*1.36)
+ tower(x+2,y+h-9,z,w*.48,6,w*.2,c[7],5,side*w*2)
+ }
  for(let k=0;k<4;k++)tower(x+2+r()*5,y+h-7+k*2,z,6+r()*5,5,3,k%2?c[6]:c[5],8)
- }else if(desert&&j%3===0){
+ }else if(desert&&j===0){
+ guardian(bend(base+20)-(i%2?19:-19),height(base+20),-23,5.8,quad)
+ }else if(desert){
  tower(x,y-4,z,w*2,h,w,c[7],6)
  tower(x,y+h-5,z,w,h*.28,w*1.2,c[7],6)
  tower(x,y+h-3,z,w*1.25,.31,w*1.25,gold,6)
+ }else if(j%3===0){
+ tower(x,y-8,z,w*2,h,w*1.22,c[6],5,w*.7)
+ tower(x+w*.7,y+h-9,z,w,3,w*.8,c[7],5)
  }else monument(x,y,z,h,w)
  }
  const s=i===0?14:9+r()*26
  const gate=i%4===2||i%12===11
  for(const side of [-1,1]){
  const [x,y,z]=ground(side*(gate?6.9:8+r()*6),s)
- if(gate||i===0||r()<.55)monument(x,gate?height(base+s):y,z,gate?11:7+r()*12,gate?2:1.7)
+ if(gate||i===0||(!desert&&r()<.55))monument(x,gate?height(base+s):y,z,gate?11:7+r()*12,gate?2:1.7)
  }
  if(gate){
  const x=bend(base+s),y=height(base+s)
