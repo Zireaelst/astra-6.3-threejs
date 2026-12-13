@@ -10,8 +10,10 @@
 
 7. **Verification** — six-region continuous runs, archive validation, Chromium and WebKit launch and controller simulation.
 
+8. **Regression** — full-length production daily race, saved score on reload, remapped inputs and simulated gamepad tests, quality changes, and extended retention sampling.
+
 ## In progress
-- Extended memory checks and a full-length production race.
+- Local owner review candidate. No active implementation blocker.
 
 ## Planned
 - Compare camera, keyboard and controller response with playtest feedback. Target reductions in Forest and Canyon frame times where representative hardware shows sustained drops.

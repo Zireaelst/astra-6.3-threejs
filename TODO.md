@@ -6,7 +6,7 @@
 - If profiling slower devices, compare Forest canopy overdraw and Canyon geometry cost at the same resolution, seed and quality. Rerun continuous measurements before accepting a performance change.
 
 ## Bugs
-No confirmed critical gameplay defect remains in the tested Chromium configuration. Regression risks include camera clipping near sharply curved rails, occasional variation in generated shoreline intersections and stutter on chunk replacement. The geometry counter does not prove that every browser heap stays flat.
+No confirmed critical gameplay defect remains in the tested Chromium configuration. Regression risks include camera clipping near sharply curved rails, occasional variation in generated shoreline intersections and stutter on chunk replacement. Chromium heap and buffer sampling covers one seed and two modes. It cannot establish a memory ceiling for all machines.
 
 ## Improvements
 - Tune obstacle contrast, cliff placement and music phrasing using actual playtest feedback.

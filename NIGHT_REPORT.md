@@ -117,3 +117,40 @@ The completed runner includes wall-running, jumping, sprint vaults, sliding, div
 - The latest production output includes 56.72 kB of game JS, 196.31 kB of Three.js core and 352.37 kB of rendering code. Corresponding gzip sizes are 24.47, 52.03 and 84.22 kB. The stylesheet is 4.45 kB. The local ZIP is 162,788 bytes and passed unzip integrity checks.
 - Chromium verified the daily finish and retry, damaged-save recovery, PNG download, pause and resume, simulated standard controller, wall-run and kick, settings, controls, records, all six expansion regions and switching to and from Zen Surf. The main Journey launch also passed three viewport sizes in the production preview.
 - Run npm run package to regenerate the ignored ZIP from source. Run node archive.qa.mjs to test it locally. Commands for the other checks are in README.md.
+
+### Latest six-world benchmark · 03:19 TRT
+
+The current runner traversed 3,457.91 m including the Endless Ocean at Low 960 × 540 in headless Chromium on SwiftShader. Peak absolute audio sample was 0.279. No browser test errors. Geometry counts rose as new types appeared and finished at 25. This run sampled geometry allocation and frame timing. It did not measure retained JS heap or native GPU memory.
+
+| World | Mean FPS | p95 frame time | Geometries |
+| --- | ---: | ---: | ---: |
+| Forgotten Valley | 57.74 | 21.0 ms | 22 |
+| Luminous Forest | 52.51 | 22.9 ms | 24 |
+| Crimson Expanse | 59.77 | 19.8 ms | 24 |
+| Frostbound Peaks | 56.43 | 22.4 ms | 24 |
+| Celestial Ruins | 57.44 | 20.1 ms | 25 |
+| Endless Ocean | 59.32 | 18.6 ms | 25 |
+
+### Compatibility and release tests
+
+- The ZIP extracted under a nested local HTTP path. All five modes advanced in a fresh Chromium context. No off-site requests or page errors were observed.
+- The production preview passed Journey at three sizes and a DUNES launch in Chromium 160.0.8195.19 and Playwright WebKit 27.2. WebKit also completed the whole 1,152 m Daily Run in 72.26 simulation seconds, then reloaded and verified the same 3,710-point daily best.
+- Chromium exercised all four render scales, reduced motion, persisted field of view, landing impact, mute and a quality change from the pause menu.
+- Playwright Firefox could not launch. It reported “Could not find profile folder” with default, short temporary and dedicated profiles before any navigation. This leaves Firefox unverified. No security settings were changed. See TODO.md for a host-side follow-up.
+
+### Memory and endurance
+
+Chromium ran the local development build with scripted steering, jumping, sliding and boost inputs at 640 × 360 on Low. The test advanced 100 ms per rendered simulation frame. It checked memory after garbage collection every 3.6 km, allowing the engine to load all regions before measuring growth.
+
+| Mode | First to last sample | JS heap in bytes | Backing storage in bytes | Geometries |
+| --- | --- | --- | --- | --- |
+| Journey | 3,613 to 14,405 m | 6,992,144 to 7,129,580 | 19,351,514 to 19,351,533 | 26 throughout |
+| Sand Surf | 3,624 to 14,423 m | 7,518,140 to 7,445,772 | 23,687,908 to 23,687,688 | 38 throughout |
+
+Both passed the regression test for less than 8 MiB growth per category within a mode. The sand scene is allocated on entry, accounting for a higher resource baseline in the second mode. Results cover accelerated gameplay, not a multihour real-time session or GPU memory profiling.
+
+### Final Git summary and next review
+
+Session 01 closed around 03:26 TRT on 13 December 2026. Started at 02:43 TRT and reached a review candidate before the expected usage reset. Branch main began at 9e6c81a. The last test implementation commit is 6f21155. The final documentation checkpoint brings the total to 44 local commits after the starting commit. The handoff commit is the branch tip, available with git log -1 --oneline. No remote push, history rewrite, account action or publication occurred. Generated dist and release outputs are ignored. The tracked working tree is clean at handoff.
+
+No known critical gameplay bug remains in the tested configurations. The largest remaining uncertainties are sustained hardware performance, physical controls and listening quality. Confirm those on representative hardware before publishing. Firefox launcher troubleshooting is separate from game launch in tested browsers. See TODO.md for exact checks. No manual step blocks local play. Further development should prioritize issues found in review and performance captures before adding content.
