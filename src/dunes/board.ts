@@ -19,6 +19,7 @@ export const slope = (x: number, d: number) => sand(x, d + 0.5) - sand(x, d - 0.
 export class Board extends Run {
   speed = 15
   spin = 0
+  depleted = false
   roll = 0
   drift = 0
   fuel = 0.35
@@ -40,8 +41,11 @@ export class Board extends Run {
     this.flash = Math.max(0, this.flash - t)
     this.stun = Math.max(0, this.stun - t)
     this.grace = grounded ? 0.09 : Math.max(0, this.grace - t)
-    const boost = c.sprint && this.fuel > 0.01 && !this.stun
-    const carving = grounded && Math.abs(c.axis) > 0.1
+    if (this.fuel < 0.01) this.depleted = true
+    if (this.fuel > 0.2 || !c.sprint) this.depleted = false
+    const boost = c.sprint && !this.depleted && this.fuel > 0.01 && !this.stun
+    const carving =
+      grounded && Math.abs(c.axis) > 0.1 && (Math.abs(this.x) < 9.99 || c.axis * this.x < 0)
     this.drift = damp(this.drift, +(carving && c.slide), 8, t)
     const brake = this.drift * 2 + (this.stun ? 15 : 0)
     this.speed = clamp(

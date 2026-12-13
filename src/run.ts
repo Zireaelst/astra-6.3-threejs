@@ -61,6 +61,9 @@ export class Run {
   stun = 0
   land = 0
   stride = 0
+  pickup = 0
+  vault = 0
+  slideGrace = 0
   chunks = new Map<number, Item[]>()
   constructor(
     public seed = 432,
@@ -80,6 +83,9 @@ export class Run {
   }
   step(t: number, c: Controls, pace = 10) {
     this.stun = Math.max(0, this.stun - t)
+    this.pickup = Math.max(0, this.pickup - t)
+    this.vault = Math.max(0, this.vault - t)
+    this.slideGrace = c.slide ? 0.11 : Math.max(0, this.slideGrace - t)
     this.land = Math.max(0, this.land - t)
     const target = this.zen
       ? pace
@@ -87,12 +93,14 @@ export class Run {
     this.speed = damp(this.speed, this.stun ? 5 : target, this.stun ? 10 : 2, t)
     this.vx = damp(this.vx, c.axis * 9, this.y ? 9 : 15, t)
     this.x = clamp(this.x + t * this.vx, -3.75, 3.75)
-    this.slide = c.slide && !this.y
+    if (Math.abs(this.x) >= 3.75) this.vx = 0
+    this.slide = this.slideGrace > 0 && !this.y
     if (this.buffer > 0 && this.jumps < 2 && !this.stun) {
       this.vy = this.jumps ? 8 : 10
       this.jumps++
       this.buffer = 0
       this.slide = false
+      this.slideGrace = 0
       this.cue('jump')
     }
     this.buffer -= t
@@ -119,12 +127,13 @@ export class Run {
     this.flow += t * (this.stun ? 0 : 0.009)
     for (const items of this.chunks.values())
       for (const o of items) {
-        if (o.done || o.d - this.d > 0.65) continue
+        if (o.done || o.d - this.d > 0.65 || this.d - o.d > 1) continue
         const dx = Math.abs(this.x - o.x)
         if (o.kind === 'light') {
           if (dx < 1.15 && this.y < 1.9 && this.d - o.d < 0.9) {
             o.done = true
             this.lights++
+            this.pickup = 0.36
             this.flow += 0.046
             this.cue('light')
           }
@@ -135,12 +144,16 @@ export class Run {
         if (dx >= wide + 0.55) continue
         if (
           dx < wide &&
-          (o.kind === 'pillar' || (o.kind === 'arch' ? !this.slide : this.y < 0.93))
+          (o.kind === 'pillar' ||
+            (o.kind === 'arch'
+              ? !(this.slide || (this.y < 0.19 && this.slideGrace > 0 && this.vy <= 0))
+              : this.y < 0.86 && this.vy <= 0))
         ) {
           if (o.kind === 'barrier' && c.sprint && !this.y && !this.stun) {
             this.vy = 7
             this.jumps = 1
             this.y = 0.45
+            this.vault = 0.38
             this.flow += 0.06
             this.cue('jump')
           } else {

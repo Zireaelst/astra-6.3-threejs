@@ -4,7 +4,7 @@ import { duneSky } from './sky'
 import { Board, sand, slope } from './dunes/board'
 import { Sea } from './dunes/sea'
 import { Pools } from './water'
-import { soft, glow, Wake } from './effects'
+import { soft, glow, Wake, Sparks } from './effects'
 import * as T from 'three'
 import { Run, bend, height, region, span, clamp, damp } from './run'
 import { sky, colors, palettes, forest, time } from './sky'
@@ -74,6 +74,7 @@ export class View {
   pool = new Map<string, T.Group[]>()
   particles = new T.BufferGeometry()
   pools = new Pools()
+  sparks = new Sparks()
   wake = new Wake()
   shadow = mesh(new T.CircleGeometry(1, 24), 0x4c1c39)
   light = new T.DirectionalLight(0xffdfaa, 2.5)
@@ -85,6 +86,7 @@ export class View {
     this.shadow.material.map = soft
     this.scene.add(
       this.pools,
+      this.sparks,
       this.wake,
       this.sky,
       this.hero,
@@ -198,6 +200,8 @@ export class View {
     this.shadow.rotation.x =
       -Math.PI / 2 + Math.atan(surf ? slope(x, d) : (height(d + 1) - height(d - 1)) * 0.5)
     this.pools.update(d)
+    if (!surf && !idle) this.sparks.update(r, x, y, t)
+    else this.sparks.visible = false
     this.wake.update(r, x, y + r.y)
     const dust = surf ? 1 : b === 2 ? 1 - blend : b === 1 ? blend : 0
     const p = this.particles.attributes.position

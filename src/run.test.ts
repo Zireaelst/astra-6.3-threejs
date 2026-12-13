@@ -98,3 +98,15 @@ it('permits a complete route without taking damage at maximum sprint', () => {
   expect(r.d).toBeGreaterThan(5000)
   expect(r.hits).toBe(0)
 })
+it('forgives a rising jump and a recently released slide', () => {
+  for (const kind of ['barrier', 'arch'] as const) {
+    const r = new Run()
+    r.chunks.set(0, [{ kind, d: 1.01, x: 0, done: false }])
+    for (let i = 0; i < 8; i++) {
+      if (i === 5 && kind === 'barrier') r.jump()
+      r.step(1 / 120, { ...idle, slide: kind === 'arch' && i === 0 })
+    }
+    expect(r.chunks.get(0)![0].done).toBe(true)
+    expect(r.hits).toBe(0)
+  }
+})

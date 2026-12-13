@@ -103,10 +103,11 @@ export class Traveler extends T.Group {
   }
   animate(r: Run, t: number, dt: number, idle: boolean, color: string) {
     const stride = idle ? 0 : Math.sin(r.stride),
-      speed = idle ? 0 : r.speed / 16
+      speed = idle ? 0 : Math.min(1.35, r.speed / 16)
     this.fabric.color.set(color)
     this.spread = damp(this.spread, +r.glide, 7, dt)
-    const crouch = r.slide ? 0.5 : r.stun ? 0.29 : r.land * 0.65
+    const vault = Math.sin((r.vault / 0.38) * Math.PI)
+    const crouch = r.slide ? 0.5 : r.stun ? 0.29 : r.land * 0.65 + vault * 0.24
     const y = 0.89 + Math.abs(stride) * 0.085 + 0.023 * Math.sin(t * 3) - crouch
     this.torso.position.y = y
     this.torso.rotation.x = damp(
@@ -128,7 +129,7 @@ export class Traveler extends T.Group {
         dt,
       )
       l.children[1].rotation.x = -0.15 - speed * Math.max(0, Math.cos(r.stride) * sign) * 1.1
-      a.rotation.x = -l.rotation.x * 0.67
+      a.rotation.x = -l.rotation.x * 0.67 + vault * 0.94
       a.rotation.z = sign * (0.18 + this.spread * 1.32)
     }
     const p = this.cloth.attributes.position

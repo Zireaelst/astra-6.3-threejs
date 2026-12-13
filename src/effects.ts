@@ -76,3 +76,48 @@ export class Wake extends T.Group {
     }
   }
 }
+
+// One draw call for a pickup burst and ground contact dust.
+export class Sparks extends T.Points<T.BufferGeometry, T.PointsMaterial> {
+  constructor() {
+    super(
+      new T.BufferGeometry(),
+      new T.PointsMaterial({
+        map: soft,
+        size: 0.14,
+        color: 0xffda87,
+        depthWrite: false,
+        transparent: true,
+        blending: T.AdditiveBlending,
+      }),
+    )
+    this.geometry.setAttribute(
+      'position',
+      new T.Float32BufferAttribute(new Float32Array(64 * 3), 3),
+    )
+    this.frustumCulled = false
+  }
+  update(r: Run, x: number, y: number, t: number) {
+    const p = this.geometry.attributes.position
+    const collecting = r.pickup > 0
+    const count = collecting ? 64 : r.land > 0 ? 34 : r.slide ? 28 : 10
+    this.visible = collecting || !r.y
+    const phase = 1 - r.pickup / 0.36
+    for (let j = 0; j < count; j++) {
+      const a = j * 2.4,
+        u = collecting ? phase : (j * 0.731 + t * 2.1) % 1
+      const radius = collecting
+        ? 0.36 + u * (1.1 + 0.24 * Math.cos(j))
+        : 0.15 + u * (r.slide || r.land ? 0.97 : 0.37)
+      p.setXYZ(
+        j,
+        x + Math.sin(a) * radius,
+        y + (collecting ? r.y + 0.76 + u * (1 + 0.91 * Math.cos(j * 4)) : u * 0.28),
+        0.35 + (collecting ? Math.cos(a) * radius * 0.61 : u * 1.43),
+      )
+    }
+    this.material.opacity = collecting ? 0.95 * (1 - phase) : r.land ? 0.66 : 0.37
+    this.geometry.setDrawRange(0, count)
+    p.needsUpdate = true
+  }
+}
