@@ -1,3 +1,4 @@
+import { Ocean } from './ocean'
 import { storm } from './sky'
 import { ice, cosmos } from './sky'
 import { names } from './run'
@@ -62,7 +63,13 @@ function prop(kind: string) {
   }
   return group
 }
-export type Options = { quality: number; fov: number; motion: number; cloak: string }
+export type Options = {
+  quality: number
+  fov: number
+  motion: number
+  landing: number
+  cloak: string
+}
 export class View {
   scene = new T.Scene()
   cam = new T.PerspectiveCamera(57, 1, 0.055, 530)
@@ -74,6 +81,7 @@ export class View {
   fog = new T.FogExp2(0xffcc82, 0.011)
   pool = new Map<string, T.Group[]>()
   particles = new T.BufferGeometry()
+  ocean = new Ocean()
   pools = new Pools()
   sparks = new Sparks()
   wake = new Wake()
@@ -86,6 +94,7 @@ export class View {
     this.shadow.material.transparent = true
     this.shadow.material.map = soft
     this.scene.add(
+      this.ocean,
       this.pools,
       this.sparks,
       this.wake,
@@ -202,6 +211,7 @@ export class View {
     this.shadow.rotation.x =
       -Math.PI / 2 + Math.atan(surf ? slope(x, d) : (height(d + 1) - height(d - 1)) * 0.5)
     this.pools.update(d)
+    this.ocean.update(d, surf ? 0 : b === 5 ? 1 - blend : b === 4 ? blend : 0)
     if (!surf && !idle) this.sparks.update(r, x, y, t)
     else this.sparks.visible = false
     this.wake.update(r, x, y + r.y)
@@ -227,7 +237,7 @@ export class View {
     cam.updateProjectionMatrix()
     cam.lookAt(
       idle ? cam.position.x + 0.46 : surf ? r.x + r.vx * 0.18 : bend(d + 9) + r.x * 0.74,
-      cam.position.y - (idle ? 0.58 : surf ? 3.86 : 2.37) + r.land * o.motion,
+      cam.position.y - (idle ? 0.58 : surf ? 3.86 : 2.37) + r.land * o.motion * o.landing,
       -10,
     )
     cam.rotateZ(-r.vx * 0.005 * o.motion)

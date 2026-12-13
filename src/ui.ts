@@ -149,6 +149,7 @@ export function render(screen: Screen, r: Run) {
       ) +
         range('fov', 'Field of view', 48, 82) +
         range('motion', 'Camera effects', 0, 1, 0.1) +
+        range('landing', 'Landing impact', 0, 1, 0.1) +
         range('pace', 'Zen speed', 5, 19) +
         toggle('hud', 'Show HUD') +
         range('master', 'Master') +

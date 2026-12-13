@@ -6,6 +6,7 @@ export const names = [
   'The Crimson Expanse',
   'The Frostbound Peaks',
   'The Celestial Ruins',
+  'The Endless Ocean',
 ]
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 export const damp = (x: number, y: number, k: number, dt: number) =>

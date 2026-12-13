@@ -41,7 +41,8 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
       forest = biome === 1,
       desert = biome === 2,
       ice = biome === 3,
-      cosmos = biome === 4
+      cosmos = biome === 4,
+      ocean = biome === 5
     const pos: number[] = [],
       col: number[] = [],
       winds: number[] = []
@@ -102,6 +103,7 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
         const blend = clamp((1.3 - dist) * 3) * clamp(f)
         y += (pool.y + (dist - 0.65) * 2.5 - y) * blend
       }
+      if (ocean && f > 0) y = height(d) - clamp(f) * 2.3
       if (cosmos && f > 0)
         y -=
           clamp(f / 6) *
@@ -228,7 +230,25 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
       const [x, y, z] = ground((j % 2 ? 1 : -1) * (13 + r() * 41), r() * 48),
         h = 10 + 24 * r(),
         w = 1 + 3 * r()
-      if (ice) {
+      if (ocean) {
+        const high = 5 + 15 * r()
+        tower(x, y - 6, z, w * 2, high, w, c[7], 7)
+        tower(x, y + high - 6, z, w * 1.26, 0.53, w * 1.26, c[4], 7)
+        tower(x, y + high - 5.5, z, w * 1.36, 1, w * 0.35, c[5], 8)
+        const front = z + w * 1.11
+        for (let k = 0; k < 6; k++) {
+          const u = x + w * (k / 6 - 0.5)
+          const top = y + high - 5.92
+          const tint = shade(c[8], 0.62 + r() * 0.61)
+          quad(
+            [u, top, front],
+            [u + w / 6, top, front],
+            [u + w * 0.24, y, front + 1.2],
+            [u, y, front + 1.2],
+            tint,
+          )
+        }
+      } else if (ice) {
         const w1 = w * (2 + r()),
           tilt = w * (r() - 0.5) * 2.5
         tower(x, y - 9, z, w1, h + 7, w, c[6], 6, tilt)
@@ -319,7 +339,7 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
       for (let j = -9; j <= 9; j++) tower(x + j, y + 8 - 0.036 * j * j, -s, 0.82, 1.75, 0.82, c[7])
       tower(x, y + 6.45, -s, 0.08, 1.45, 1, gold)
     }
-    if (cosmos) {
+    if (cosmos || ocean) {
       for (let j = 0; j < 48; j += 2)
         for (const side of [-1, 1]) {
           const [x, y, z] = ground(side * 4, j)
@@ -343,7 +363,7 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
     }
 
     const grass = random(i + 643)
-    for (let j = 0; j < detail * (ice || cosmos ? 0 : desert ? 0.16 : 1); j++) {
+    for (let j = 0; j < detail * (ice || cosmos || ocean ? 0 : desert ? 0.16 : 1); j++) {
       const s = grass() * span,
         a = (3.75 + 16 * grass() ** 2) * (grass() < 0.5 ? -1 : 1)
       const [x, y, z] = ground(a, s),

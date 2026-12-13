@@ -309,3 +309,38 @@ i {
   display: flex;
   line-height: 1.9;
 }
+
+@media (max-height: 660px) {
+  section {
+    padding-block: 14px;
+  }
+  section h2 {
+    font-size: 30px;
+    margin: 8px 0;
+  }
+  section label {
+    padding: 5px 0;
+  }
+  section button {
+    padding-block: 10px;
+  }
+  .rule {
+    margin: 1.2vh 0 2vh;
+  }
+  nav button {
+    padding-block: 1.3vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+section {
+  margin-block: auto;
+}
+:focus-visible {
+  outline: 2px solid #ffdb8f;
+  outline-offset: 3px;
+}

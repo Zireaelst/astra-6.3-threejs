@@ -88,7 +88,7 @@ export class Sound {
     const surf = r instanceof Board
     const b = Math.floor(r.d / region) % (surf ? deserts.length : names.length)
     const f = Math.max(0, 1 - (region - (r.d % region)) / 130)
-    const wind = surf ? [500, 360, 680, 280, 1110, 1340] : [490, 960, 300, 1240, 230]
+    const wind = surf ? [500, 360, 680, 280, 1110, 1340] : [490, 960, 300, 1240, 230, 610]
     set(
       this.filter.frequency,
       wind[b] * (1 - f) +
@@ -114,6 +114,7 @@ export class Sound {
     if (j % 2 === 0 || r.flow > 0.7) {
       const f = 293.66 * 2 ** ((melody[(Math.floor(j / 2) + 5 * b) % 16] + (b === 1 ? 12 : 0)) / 12)
       this.tone(f, 3.6, 0.041 + 0.028 * r.flow, 0.13, this.music)
+      if (!surf && b === 5) this.tone(f * 0.75, 4.8, 0.049, 0.47, this.music)
       if (b === 3) this.tone(f * 2.99, 4.2, 0.015, 0.32, this.music)
       if (b === 4) this.tone(f * 0.503, 5.6, 0.068, 0.65, this.music)
       if (b === 1) this.tone(f * 1.5, 2.6, 0.026, 0.29, this.music)

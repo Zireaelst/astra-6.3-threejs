@@ -55,6 +55,17 @@ export const palettes = [
     '#211535',
     '#f9bfff',
   ],
+  [
+    '#2c699d',
+    '#69c1d4',
+    '#fff7c4',
+    '#b4e6ef',
+    '#fae9c1',
+    '#5abaca',
+    '#257c99',
+    '#185675',
+    '#9efffe',
+  ],
 ].map((p) => p.map((c) => new T.Color(c)))
 export const colors = palettes[0].map((c) => c.clone())
 export const time = { value: 0 },
