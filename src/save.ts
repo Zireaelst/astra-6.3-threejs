@@ -1,4 +1,4 @@
-import {Board} from './dunes/board'
+import { Board } from './dunes/board'
 import { standard } from './input'
 import { mix } from './sound'
 import { Run, region } from './run'
@@ -11,7 +11,16 @@ export const defaults = {
   pace: 10,
   hud: true,
 }
-const initial = {surf:0,surfScore:0, best: 0, total: 0, lights: 0, flow: 0, score: 0, worlds: 1 }
+const initial = {
+  surf: 0,
+  surfScore: 0,
+  best: 0,
+  total: 0,
+  lights: 0,
+  flow: 0,
+  score: 0,
+  worlds: 1,
+}
 function load<T extends object>(key: string, base: T): T {
   if (typeof window === 'undefined') return { ...base }
   try {
@@ -39,12 +48,12 @@ export class Progress {
     this.distance = r.d
     records.lights += r.lights - this.lights
     this.lights = r.lights
-    if(r instanceof Board){
-    if(!r.zen){
-    records.surf=Math.max(records.surf,r.d)
-    records.surfScore=Math.max(records.surfScore,r.score)
-    }
-    return
+    if (r instanceof Board) {
+      if (!r.zen) {
+        records.surf = Math.max(records.surf, r.d)
+        records.surfScore = Math.max(records.surfScore, r.score)
+      }
+      return
     }
     records.worlds = Math.max(records.worlds, Math.min(3, 1 + Math.floor(r.d / region)))
     if (!r.zen) {

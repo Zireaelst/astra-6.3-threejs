@@ -1,4 +1,4 @@
-import {Board} from './dunes/board'
+import { Board } from './dunes/board'
 import { Input, keys, standard, assign, type Action } from './input'
 import { bindings } from './save'
 import './style.css'
@@ -30,9 +30,9 @@ function show(next: Screen) {
   acc = 0
   save()
 }
-function start(zen: boolean,surf=false) {
+function start(zen: boolean, surf = false) {
   const fixed = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('seed')) : 0
-  const Mode=surf?Board:Run
+  const Mode = surf ? Board : Run
   r = new Mode(fixed || Math.floor(Math.random() * 0xffffff), zen, audio.cue)
   progress = new Progress()
   inRun = true
@@ -51,12 +51,17 @@ function action(id: string) {
       Object.assign(bindings, standard)
       show('controls')
       break
-    case 'dunes':show('dunes');break
-    case 'surf':case 'surfZen':start(id==='surfZen',true);break
+    case 'dunes':
+      show('dunes')
+      break
+    case 'surf':
+    case 'surfZen':
+      start(id === 'surfZen', true)
+      break
     case 'journey':
     case 'zen':
     case 'restart':
-      start(id === 'zen' || (id === 'restart' && r.zen),id==='restart'&&r instanceof Board)
+      start(id === 'zen' || (id === 'restart' && r.zen), id === 'restart' && r instanceof Board)
       break
     case 'controls':
     case 'settings':
@@ -204,7 +209,9 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('qa')) {
       x: r.x,
       slide: r.slide,
       lights: r.lights,
-      screen,surf:r instanceof Board,drift:r instanceof Board?r.drift:0,
+      screen,
+      surf: r instanceof Board,
+      drift: r instanceof Board ? r.drift : 0,
       audio: audio.context?.state,
       geometries: v.renderer.info.memory.geometries,
       calls: v.renderer.info.render.calls,

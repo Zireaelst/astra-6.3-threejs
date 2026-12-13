@@ -1,5 +1,6 @@
-import {Board,sand,slope} from './dunes/board'
-import {Sea} from './dunes/sea'
+import { duneSky } from './sky'
+import { Board, sand, slope } from './dunes/board'
+import { Sea } from './dunes/sea'
 import { Pools } from './water'
 import { soft, glow, Wake } from './effects'
 import * as T from 'three'
@@ -63,7 +64,7 @@ export class View {
   scene = new T.Scene()
   cam = new T.PerspectiveCamera(57, 1, 0.055, 530)
   renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-  sea?:Sea
+  sea?: Sea
   hero = new Traveler()
   sky = sky()
   land = Array.from({ length: 6 }, () => new Land())
@@ -123,32 +124,34 @@ export class View {
       blend = f * f * (3 - 2 * f)
     colors.forEach((c, i) => c.copy(palettes[b][i]).lerp(palettes[(b + 1) % 3][i], blend))
     forest.value = b === 0 ? blend : b === 1 ? 1 - blend : 0
-    const surf=r instanceof Board
-    if(surf&&!this.sea){
-    this.sea=new Sea()
-    this.scene.add(this.sea,this.sea.board)
+    const surf = r instanceof Board
+    duneSky.value = +surf
+    if (surf && !this.sea) {
+      this.sea = new Sea()
+      this.scene.add(this.sea, this.sea.board)
     }
-    if(this.sea)this.sea.visible=this.sea.board.visible=surf
-    this.pools.visible=!surf
-    if(surf){
-    this.land.forEach(m=>m.visible=false)
-    forest.value=0
-    }else{
-    this.hero.rotation.x=this.hero.rotation.y=this.hero.torso.rotation.y=0
-    this.hero.rotation.order='XYZ'
-    this.hero.legs.forEach((l,j)=>l.position.set(j?.14:-.14,l.position.y,0))
+    if (this.sea) this.sea.visible = this.sea.board.visible = surf
+    this.pools.visible = !surf
+    if (surf) {
+      this.land.forEach((m) => (m.visible = false))
+      forest.value = 0
+    } else {
+      this.hero.rotation.x = this.hero.rotation.y = this.hero.torso.rotation.y = 0
+      this.hero.rotation.order = 'XYZ'
+      this.hero.legs.forEach((l, j) => l.position.set(j ? 0.14 : -0.14, l.position.y, 0))
     }
     this.fog.color.copy(colors[3])
     this.fog.density = 0.0105 + 0.006 * forest.value
     this.light.color.copy(colors[2])
-    if(!surf)for (let i = Math.floor(d / span) - 1; i <= Math.floor(d / span) + 4; i++) {
-      const land = this.land[(i + 6) % 6]
-      if (land.index !== i || land.seed !== r.seed)
-        land.fill(i, r.seed, [1200, 3200, 5200, 8000][o.quality])
-      land.position.z = d - i * span
-      land.visible = land.position.z < 61 && land.position.z > -2.12 / this.fog.density
-      land.geometry.setDrawRange(0, land.position.z < -85 ? land.solidCount : land.fullCount)
-    }
+    if (!surf)
+      for (let i = Math.floor(d / span) - 1; i <= Math.floor(d / span) + 4; i++) {
+        const land = this.land[(i + 6) % 6]
+        if (land.index !== i || land.seed !== r.seed)
+          land.fill(i, r.seed, [1200, 3200, 5200, 8000][o.quality])
+        land.position.z = d - i * span
+        land.visible = land.position.z < 61 && land.position.z > -2.12 / this.fog.density
+        land.geometry.setDrawRange(0, land.position.z < -85 ? land.solidCount : land.fullCount)
+      }
     const counts: Record<string, number> = {}
     for (const items of r.chunks.values())
       for (const item of items) {
@@ -173,22 +176,24 @@ export class View {
       }
     for (const [key, arr] of this.pool)
       for (let j = counts[key] || 0; j < arr.length; j++) arr[j].visible = false
-    const x = surf?r.x:bend(d) + r.x,
-      y = surf?sand(x,d):height(d)
+    const x = surf ? r.x : bend(d) + r.x,
+      y = surf ? sand(x, d) : height(d)
     this.hero.position.set(x, y + r.y, 0)
     this.hero.animate(r, t, dt, idle, o.cloak)
-    if(surf){
-     this.sea!.update(r,this.hero,t,dt,blend)
-     this.fog.color.copy(colors[3]);this.light.color.copy(colors[2])
-     this.fog.density=.0089
+    if (surf) {
+      this.sea!.update(r, this.hero, t, dt, blend)
+      this.fog.color.copy(colors[3])
+      this.light.color.copy(colors[2])
+      this.fog.density = 0.0089
     }
     this.shadow.position.set(x - 0.15, y + 0.065, 0.24)
     this.shadow.scale.set(0.94, 1.42, 1)
     this.shadow.material.opacity = 0.82 / (1 + r.y)
-    this.shadow.rotation.x = -Math.PI / 2 + Math.atan(surf?slope(x,d):(height(d + 1) - height(d - 1)) * 0.5)
+    this.shadow.rotation.x =
+      -Math.PI / 2 + Math.atan(surf ? slope(x, d) : (height(d + 1) - height(d - 1)) * 0.5)
     this.pools.update(d)
     this.wake.update(r, x, y + r.y)
-    const dust = surf?1:b === 2 ? 1 - blend : b === 1 ? blend : 0
+    const dust = surf ? 1 : b === 2 ? 1 - blend : b === 1 ? blend : 0
     const p = this.particles.attributes.position
     for (let j = 0; j < p.count; j++)
       p.setXYZ(
@@ -201,13 +206,13 @@ export class View {
     const cam = this.cam,
       k = snap ? 1 : 1 - Math.exp(-dt * 7)
     cam.position.x += (x + (idle ? -3.5 : 0) - cam.position.x) * k
-    cam.position.y += (y + (idle ? 2.05 : surf?3.65:2.85) + r.y * 0.45 - cam.position.y) * k
+    cam.position.y += (y + (idle ? 2.05 : surf ? 3.65 : 2.85) + r.y * 0.45 - cam.position.y) * k
     cam.position.z = idle ? 6.1 : 5.2 + 0.046 * r.speed
     cam.fov = idle ? 53 : damp(cam.fov, o.fov + (r.speed - 10) * 0.88 * o.motion, 5, dt)
     cam.updateProjectionMatrix()
     cam.lookAt(
-      idle ? cam.position.x + 0.46 : surf?r.x+r.vx*.18:bend(d + 9) + r.x * 0.74,
-      cam.position.y - (idle ? 0.58 : surf?4.35:2.37) + r.land * o.motion,
+      idle ? cam.position.x + 0.46 : surf ? r.x + r.vx * 0.18 : bend(d + 9) + r.x * 0.74,
+      cam.position.y - (idle ? 0.58 : surf ? 3.86 : 2.37) + r.land * o.motion,
       -10,
     )
     cam.rotateZ(-r.vx * 0.005 * o.motion)

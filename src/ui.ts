@@ -1,4 +1,4 @@
-import {Board,deserts} from './dunes/board'
+import { Board, deserts } from './dunes/board'
 import { label, type Action } from './input'
 import { bindings } from './save'
 import { Run, names, region } from './run'
@@ -22,7 +22,9 @@ const row = (label: string, value: string) => `<label>${label}<span>${value}</sp
 export const num = (v: number) => Math.floor(v).toLocaleString('en-US')
 const stats = (r: Run) =>
   row('Distance', num(r.d) + ' m') +
-  (r instanceof Board?row('Half turns landed',num(r.tricks)):row('Light fragments', num(r.lights))) +
+  (r instanceof Board
+    ? row('Half turns landed', num(r.tricks))
+    : row('Light fragments', num(r.lights))) +
   (r.zen ? '' : row('Score', num(r.score)) + row('Stumbles', num(r.hits)))
 const range = (key: keyof typeof o, label: string, min = 0, max = 100, step = 1) =>
   row(
@@ -31,15 +33,26 @@ const range = (key: keyof typeof o, label: string, min = 0, max = 100, step = 1)
   )
 const toggle = (key: 'mute' | 'hud', label: string) =>
   row(label, `<input type="checkbox" data-key="${key}" ${o[key] ? 'checked' : ''}>`)
-export type Screen = 'dunes'|'title' | 'settings' | 'controls' | 'records' | 'play' | 'pause' | 'results'
+export type Screen =
+  'dunes' | 'title' | 'settings' | 'controls' | 'records' | 'play' | 'pause' | 'results'
 export function render(screen: Screen, r: Run) {
   main.className = screen
   const panel = (name: string, body: string, back = true) =>
     `<section><small>A F T E R L I G H T</small><h2>${name}</h2>${body}${back ? button('back', 'Back') : ''}</section>`
   const pages = {
-    title: `<div class="brand">${emblem}<h1>AFTERLIGHT</h1><div class="rule">✦</div><nav>${button('journey', 'Begin Journey') + button('zen', 'Zen Mode') + button('dunes','Dunes') + button('records', 'Records') + button('settings', 'Settings') + button('controls', 'Controls')}</nav></div>
+    title: `<div class="brand">${emblem}<h1>AFTERLIGHT</h1><div class="rule">✦</div><nav>${button('journey', 'Begin Journey') + button('zen', 'Zen Mode') + button('dunes', 'Dunes') + button('records', 'Records') + button('settings', 'Settings') + button('controls', 'Controls')}</nav></div>
  <footer><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate　 <kbd>Enter</kbd> Select</span><aside><button aria-label="Toggle sound" data-id="mute">${icon(o.mute ? 'mute' : 'sound')}</button><button aria-label="Fullscreen" data-id="full">${icon('full')}</button></aside></footer>`,
-    dunes:panel('DUNES',`<p>Ride the Golden Dunes into the Canyon of Giants. Carve to charge your boost and launch from the crests.</p>`+row('Carve','← / →')+row('Jump',label(bindings.jump))+row('Drift or spin in air',label(bindings.slide))+row('Boost',label(bindings.sprint))+'<p>Release spin at each half turn to land cleanly. Zen Surf uses your Zen speed setting.</p>'+button('surf','Sand surf')+button('surfZen','Zen surf')),
+    dunes: panel(
+      'DUNES',
+      `<p>Ride the Golden Dunes into the Canyon of Giants. Carve to charge your boost and launch from the crests.</p>` +
+        row('Carve', '← / →') +
+        row('Jump', label(bindings.jump)) +
+        row('Drift or spin in air', label(bindings.slide)) +
+        row('Boost', label(bindings.sprint)) +
+        '<p>Release spin at each half turn to land cleanly. Zen Surf uses your Zen speed setting.</p>' +
+        button('surf', 'Sand surf') +
+        button('surfZen', 'Zen surf'),
+    ),
     play: '<div class="hud"></div><div class="hint"></div>',
     pause: panel(
       'Paused',
@@ -52,7 +65,7 @@ export function render(screen: Screen, r: Run) {
       false,
     ),
     results: panel(
-      r instanceof Board?'Descent complete':r.zen ? 'Zen passage' : 'Journey complete',
+      r instanceof Board ? 'Descent complete' : r.zen ? 'Zen passage' : 'Journey complete',
       stats(r) + button('restart', 'Run again') + button('title', 'Main menu'),
       false,
     ),
@@ -78,7 +91,9 @@ export function render(screen: Screen, r: Run) {
       'Records',
       row('Longest journey', num(a.best) + ' m') +
         row('High score', num(a.score)) +
-        row('Longest surf',num(a.surf)+' m')+row('Surf score',num(a.surfScore))+row('Peak flow', Math.round(a.flow * 100) + '%') +
+        row('Longest surf', num(a.surf) + ' m') +
+        row('Surf score', num(a.surfScore)) +
+        row('Peak flow', Math.round(a.flow * 100) + '%') +
         row('Lifetime travel', num(a.total) + ' m') +
         row('Light fragments', num(a.lights)) +
         '<p>' +
@@ -120,10 +135,17 @@ export function hud(r: Run) {
   if (main.hidden) return
   const h = main.firstElementChild!,
     hint = main.lastElementChild!
-  if(r instanceof Board){
-  hint.textContent=r.flash>0&&!r.zen?r.feedback:r.d%region<65?deserts[Math.floor(r.d/region)%2]:''
-  h.innerHTML=r.zen?'':`<div>${num(r.d)} <small>m</small></div><div><small>BOOST</small> ${Math.round(r.fuel*100)}%<i style="--flow:${100*r.fuel}%"></i></div><div>${r.y>0?Math.round(Math.abs(r.spin)*180/Math.PI)+'°':num(r.speed*3.6)+' <small>km/h</small>'}</div>`
-  return
+  if (r instanceof Board) {
+    hint.textContent =
+      r.flash > 0 && !r.zen
+        ? r.feedback
+        : r.d % region < 65
+          ? deserts[Math.floor(r.d / region) % 2]
+          : ''
+    h.innerHTML = r.zen
+      ? ''
+      : `<div>${num(r.d)} <small>m</small></div><div><small>BOOST</small> ${Math.round(r.fuel * 100)}%<i style="--flow:${100 * r.fuel}%"></i></div><div>${r.y > 0 ? Math.round((Math.abs(r.spin) * 180) / Math.PI) + '°' : num(r.speed * 3.6) + ' <small>km/h</small>'}</div>`
+    return
   }
   const message = r.stun
     ? 'Recovering'

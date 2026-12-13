@@ -1,3 +1,4 @@
+import { Board } from './dunes/board'
 import { Run, region } from './run'
 export const mix = { master: 68, music: 62, effects: 66, ambient: 52, mute: false }
 export class Sound {
@@ -83,12 +84,19 @@ export class Sound {
     set(this.music.gain, (o.music / 100) * (playing ? 1 : 0.42))
     set(this.effects.gain, o.effects / 100)
     set(this.wind.gain, (o.ambient / 100) * (0.19 + r.speed * 0.018))
-    const b = Math.floor(r.d / region) % 3
+    const surf = r instanceof Board
+    const b = surf ? 2 * (Math.floor(r.d / region) % 2) : Math.floor(r.d / region) % 3
     const f = Math.max(0, 1 - (region - (r.d % region)) / 130)
     const wind = [490, 960, 300]
-    set(this.filter.frequency, wind[b] * (1 - f) + wind[(b + 1) % 3] * f + r.speed * 11)
+    set(
+      this.filter.frequency,
+      wind[b] * (1 - f) +
+        wind[surf ? 2 - b : (b + 1) % 3] * f +
+        r.speed * 11 +
+        (surf ? r.drift * 1700 : 0),
+    )
     if (this.next > now) return
-    this.next = now + (r.zen ? 0.84 : 0.73 - r.flow * 0.14)
+    this.next = now + (surf && !r.zen ? 0.59 - r.flow * 0.1 : r.zen ? 0.84 : 0.73 - r.flow * 0.14)
     const j = this.beat++ % 32,
       base = 146.83 * 2 ** ([0, -5, -2, -7][Math.floor(j / 8)] / 12)
     if (j % 8 === 0)
@@ -96,6 +104,10 @@ export class Sound {
         this.tone(base * k, 10, 0.105, 1.4, this.music)
         this.tone(base * k * 1.003, 9, 0.041, 1.6, this.music)
       }
+    if (surf && j % 2 === 0) {
+      this.tone(base * 0.66, 1.7, 0.091, 0.045, this.music, base * 0.48)
+      if (j % 4 === 2) this.tone(base * 3, 1.2, 0.039, 0.04, this.music)
+    }
     const melody = [0, 7, 12, 16, 14, 7, 9, 4, 7, 12, 19, 16, 14, 12, 7, 9]
     if (j % 2 === 0 || r.flow > 0.7) {
       const f = 293.66 * 2 ** ((melody[(Math.floor(j / 2) + 5 * b) % 16] + (b === 1 ? 12 : 0)) / 12)

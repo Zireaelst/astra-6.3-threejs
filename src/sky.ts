@@ -37,22 +37,23 @@ export const palettes = [
 export const colors = palettes[0].map((c) => c.clone())
 export const time = { value: 0 },
   forest = { value: 0 }
+export const duneSky = { value: 0 }
 export function sky() {
   const mesh = new T.Mesh(
     new T.SphereGeometry(420, 32, 20),
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { col: { value: colors }, clock: time, night: forest },
+      uniforms: { col: { value: colors }, clock: time, night: forest, descent: duneSky },
       vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `
- varying vec3 v;uniform vec3 col[9];uniform float clock,night;
+ varying vec3 v;uniform vec3 col[9];uniform float clock,night,descent;
  float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  float fb(vec2 p){return noise(p)*.54+noise(p*2.2)*.25+noise(p*5.)*.13+noise(p*13.)*.08;}
  void main(){
  vec3 d=normalize(v);vec2 p=d.xy/max(.2,-d.z);
- float h=d.y;
+ p.y+=descent*.11;float h=d.y+descent*.11;
  vec3 c=mix(col[2],col[1],smoothstep(.01,.33,h));c=mix(c,col[0],smoothstep(.22,.76,h));
  float r=length(p-vec2(.32,.21));
  vec3 sun=mix(vec3(1.,.73,.26),vec3(.28,.98,1.),night);
