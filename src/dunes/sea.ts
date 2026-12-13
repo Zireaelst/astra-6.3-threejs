@@ -192,6 +192,8 @@ export class Sea extends T.Group {
       const m = this.banks[(j + 6) % 6]
       if (m.index !== j || m.seed !== r.seed) m.fill(j, r.seed)
       m.position.set(0, (d - j * span) * drop, d - j * span)
+      m.renderOrder = j - i + 1
+      m.visible = m.position.z < 65
     }
     this.tracks.material.color.copy(colors[3]).multiplyScalar(0.28)
     this.tracks.update(r)

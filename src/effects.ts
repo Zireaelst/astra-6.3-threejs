@@ -13,19 +13,6 @@ export function falloff() {
   return new T.CanvasTexture(canvas)
 }
 export const soft = falloff()
-export function glow(color: number, size: number) {
-  const m = new T.Sprite(
-    new T.SpriteMaterial({
-      map: soft,
-      color,
-      blending: T.AdditiveBlending,
-      opacity: 0.49,
-      depthWrite: false,
-    }),
-  )
-  m.scale.setScalar(size)
-  return m
-}
 // Store samples in world coordinates so a lane change leaves a curved ribbon.
 export class Wake extends T.Group {
   private samples: { x: number; y: number; d: number }[] = []
