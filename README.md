@@ -32,6 +32,16 @@ Open the local Vite URL. Select **Begin Journey** or **Zen Mode** to activate au
 
 Customize primary keys under Controls. A standard gamepad supports left-stick steering, A to jump, B to slide, right trigger to sprint and Start to pause. The D-pad navigates menus. A selects and B goes back. A mouse or keyboard gesture may be needed to activate browser audio.
 
+## Reading the trail
+
+Paired upward chevrons mark a jump or vault. Downward chevrons mark a slide. Steer around the coral cross on a pillar. Watch the gold inlays along the edges of the path for a chance to wall-run.
+
+| Kick off a rail | Glide over the ruins |
+| --- | --- |
+| ![Wall-running at sunset](docs/screenshots/wall-run.png) | ![The traveler spreads their cloak above the Celestial Ruins](docs/screenshots/glide.png) |
+
+Keep steering into a rail as you jump. Tap jump again to push away, then steer toward your landing. Hold jump on the way down to spread the cloak. These moves also work in Zen.
+
 ## Worlds
 
 | The Luminous Forest | The Crimson Expanse |
@@ -67,7 +77,7 @@ node bench.mjs
 - TypeScript and Vite package the game into static files in dist.
 - src/run.ts simulates movement at 120 Hz and streams seeded route data.
 - src/view.ts, land.ts, sky.ts and traveler.ts render a player-relative Three.js scene with reusable geometry, animated cloth and GLSL skies.
-- src/sound.ts synthesizes ambient chords, melody, wind and feedback using Web Audio.
+- src/score.ts arranges four melodic verses, with offbeat accents on the board and answering notes at high flow. src/sound.ts synthesizes the music, wind and movement cues using Web Audio.
 - src/main.ts, ui.ts and save.ts manage input, menus, settings and local progression.
 
 Quality controls grass density and internal resolution. Try Low on integrated graphics. Browser automation with a software renderer is useful for regression checks. Hardware performance needs separate validation.
@@ -98,7 +108,8 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | npm run qa:game | Run the main browser suite, controller recovery, wall-run and DUNES tests in sequence |
 | npm run qa | Exercise the running dev build, including menu input, a saved binding, movement and distant chunk seeks |
 | node input.qa.mjs | Check simulated controller input and recovery from damaged or invalid local preferences |
-| node wall.qa.mjs | Verify rail attachment, kick-off and ground recovery |
+| node wall.qa.mjs | Verify rail attachment, held steering on kick-off, glide and pause framing. Set CAPTURE=1 for the two movement screenshots |
+| QUALITY=1 node profile.mjs | Compare fixed 960 × 540 Forest, Canyon and Valley sweeps on Medium. Use 0 for Low |
 | node bench.mjs | Sample a short Zen run at 960 × 540. Set LOW=1 for the lower preset |
 | node soak.mjs | Run six continuous passages at Zen pace 19 and sample audio peaks, frame times and geometry counts. Set SURF=1 to test Zen Surf |
 | node memory.mjs | Drive 14.4 km in each game at a simulated 100 ms per frame, sampling retained heap and buffer capacity after garbage collection |

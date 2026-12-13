@@ -1,10 +1,10 @@
-# Session 01 · local review candidate
+# Session 02 · gameplay and rendering polish
 
-Branch main. Starting commit 9e6c81a. The latest implementation and release-check milestone is 6f21155. The initial base gate passed at 7e9ea72. AFTERLIGHT and DUNES are implemented. Preserve this game and work from the current history. No remote push.
+Branch main. Session 02 started at c3da23c. The latest implementation is 90e2943. The initial base gate passed at 7e9ea72. AFTERLIGHT and DUNES are implemented. Preserve this game and work from the current history. No remote push.
 
 ## Current phase
 
-Local review build complete. All six main regions, six DUNES regions, Journey, Zen, Daily Run, Sand Surf, Zen Surf, Photo Mode, wall-running, audio, records and settings are present. The gallery contains 15 verified 1080p game frames. npm run test passed 18 checks, npm run build and npm run format:check passed and Chromium menu, controller, wall-run and DUNES browser runs passed. The ZIP is generated locally and ignored by Git. Nested static launch passed all five modes without external requests. Chromium and WebKit passed production smoke checks. A full WebKit daily race persisted its final score. Firefox failed during profile startup on this host. See TODO.md.
+Session 02 updated route batching, obstacle markings, sky shading, held wall kicks, pause framing and adaptive music. Continuous runs and refreshed packaging are in progress. Next verify the new audio unlock, release ZIP and production browsers. Session 01 checks follow where unchanged. All six main regions, six DUNES regions, Journey, Zen, Daily Run, Sand Surf, Zen Surf, Photo Mode, wall-running, audio, records and settings are present. The gallery contains 17 captured 1080p game frames. npm run test passed 22 checks, npm run build and npm run format:check passed and Chromium menu, controller, wall-run and DUNES browser runs passed. The ZIP is generated locally and ignored by Git. Nested static launch passed all five modes without external requests. Chromium and WebKit passed production smoke checks. A full WebKit daily race persisted its final score. Firefox failed during profile startup on this host. See TODO.md.
 
 No known critical game defect remains in the tested Chromium configuration. Actual GPU frame rate, physical controller feel, multihour retention and speaker balance have not been independently verified. Review NIGHT_REPORT.md for measured software-renderer results, including earlier tests that preceded the final worlds. No need to rebuild the game from scratch or repeat completed content.
 

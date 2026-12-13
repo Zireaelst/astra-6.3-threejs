@@ -157,3 +157,21 @@ No known critical gameplay bug remains in the tested configurations. The largest
 
 ## Session 02 · 13 December 2026
 Resumed at 13:09 TRT on clean main at c3da23c. The production build succeeded and all 18 baseline tests passed. Both games were complete. The first priorities are reducing render submissions, improving hazard contrast, reviewing wall exit control and varying the score for long sessions.
+
+### First polish pass
+
+Baked obstacle inlays and batched markers. Closer mountains now occlude farther ridges in the shader and the flock shader runs only inside its flight area. Changed held steering to ease in over 220 ms on wall exit. Decoupled camera resets from redraws on pause. Chromium captured the following moves at 1920 × 1080 and verified that pausing mid-glide preserves camera position and FOV. A new 128-beat score uses four verses, rests and flow responses. The build and 22 unit checks passed at this checkpoint.
+
+| Wall run | Glide |
+| --- | --- |
+| ![Gold rail](docs/screenshots/wall-run.png) | ![Glide](docs/screenshots/glide.png) |
+
+Chromium software rendering, 960 × 540, Medium, seed 432, 240 frame samples per sweep. Each frame seeks along a 108 m section of track. These are short samples and sensitive to host load.
+
+| Route | Mean calls before → after | FPS before → after | Final p95 frame interval |
+| --- | --- | --- | --- |
+| Journey Forest | 83.8 → 39.2 | 34.6 → 39.9 | 33.4 ms |
+| Sand Surf Canyon | 38.0 → 37.4 | 39.7 → 46.4 | 33.4 ms |
+| Journey Valley | 76.5 → 34.9 | 48.1 → 57.4 | 16.8 ms |
+
+Batching alone brought Forest to 35.8 FPS. The larger gain followed the shader change. The test does not isolate GPU time.
