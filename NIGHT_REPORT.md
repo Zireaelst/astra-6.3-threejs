@@ -175,3 +175,26 @@ Chromium software rendering, 960 × 540, Medium, seed 432, 240 frame samples per
 | Journey Valley | 76.5 → 34.9 | 48.1 → 57.4 | 16.8 ms |
 
 Batching alone brought Forest to 35.8 FPS. The larger gain followed the shader change. The test does not isolate GPU time.
+
+### Continuous runs and interaction review
+
+On the same 960 × 540 Chromium software renderer, both Low runs crossed all six regions at Zen pace 19. The numbers are the range of six region averages and six p95 intervals. Seed 432. Runs were sequential on isolated Vite servers. Results cover the shader, batching and music changes. The runner sample preceded the trail update. The board run preceded switch stance and the final terrain upload adjustment. These samples cannot predict desktop GPU performance.
+
+| Mode | Distance | FPS range | p95 intervals | Peak audio amplitude | Geometries at checkpoints |
+| --- | --- | --- | --- | --- | --- |
+| Zen | 3,457 m | 59.7–60.0 | 20.3–20.8 ms | 0.267 | 21–24 |
+| Zen Surf | 3,457 m | 59.6–60.0 | 20.3–20.7 ms | 0.293 | 26 |
+
+The second pass addressed two frame-dependent effects. A short key tap between frames could miss a slide. The trail ribbon and track also changed length with frame rate. The input handler now retains a slide and both trails interpolate points by distance. A matched trajectory at four update rates passed. The HUD now reads the next hazard from the generated course. Tests cover 100 seeds with remapped keys and controller prompts.
+
+A landed half-turn previously reset the model yaw instantly. The rider now keeps the opposite foot forward and absorbs the impact. Tests cover both spin directions, the browser landing, continued carving and restart. The DUNES frame below was captured after a clean half-turn.
+
+![DUNES switch landing](docs/screenshots/switch.png)
+
+### Release validation
+
+All 28 Vitest cases passed across six files. The production build and format check succeeded. Chromium tested settings recovery, input swapping, fast slide taps, photo downloads, glide and pause, held wall kicks, DUNES transitions and saved records. A separate Web Audio test used simulated controller entry, explicitly suspended the graph and verified keyboard recovery and measured mute decay below 0.0001 followed by audible signal restoration. This does not establish listening quality.
+
+Chromium 160.0.8195.19 and Playwright WebKit 27.2 passed the production Journey smoke check at three aspect ratios and launched Sand Surf. The high-DPI settings test passed. The extracted ZIP launched all five modes from a nested directory without external requests. The static distribution measured 611,572 bytes and the local ZIP measured 163,581 bytes. The 18 full-HD gallery frames include three new movement captures and refreshed Journey screenshots.
+
+The full WebKit daily race finished at 1,152 m in 72.26 simulation seconds. Its 3,710-point daily total survived reload. The new rail sweep crossed 14 alternating walls across all regions at maximum Zen pace and FOV. Its minimum sampled lateral camera-center clearance was 1.26 m. A separate low photo orbit at 161 m exposed occlusion by the back of a rail. Photo Mode needs its own lens constraint.
