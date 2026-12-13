@@ -68,6 +68,7 @@ export class Run {
   vault = 0
   slideGrace = 0
   wall = 0
+  private kick = 0
   private wallLock = false
   private wallGrace = 0
   private wallTime = 0
@@ -102,7 +103,10 @@ export class Run {
       ? pace
       : (this.challenge ? 13 : 10) + this.flow * 4 + (c.sprint ? 4 : 0) + Math.min(2, this.d / 700)
     this.speed = damp(this.speed, this.stun ? 5 : target, this.stun ? 10 : 2, t)
-    this.vx = damp(this.vx, c.axis * 9, this.y ? 9 : 15, t)
+    // Ease steering back in after pushing off, even if the rail key is still down.
+    this.kick = Math.max(0, this.kick - t)
+    const steering = 1 - this.kick / 0.22
+    this.vx = damp(this.vx, c.axis * 9, this.y ? 9 * steering ** 2 : 15, t)
     this.x = clamp(this.x + t * this.vx, -3.75, 3.75)
     if (Math.abs(this.x) >= 3.75) this.vx = 0
     this.slide = this.slideGrace > 0 && !this.y
@@ -134,6 +138,7 @@ export class Run {
       this.vy = clamp((1.5 - this.y) * 8, -2, 5) + 24 * t
     }
     if (this.buffer > 0 && (this.wall || this.wallGrace > 0) && !this.stun) {
+      this.kick = 0.22
       this.vx = -this.lastWall * 13
       this.wall = this.wallGrace = 0
       this.vy = 8.4
@@ -159,6 +164,7 @@ export class Run {
         this.flow += 0.018
         this.cue('land')
       }
+      this.kick = 0
       this.wallLock = false
       this.wall = this.wallGrace = 0
       this.vy = this.y = this.jumps = 0

@@ -32,6 +32,7 @@ function play(v: View) {
     progress = new Progress(),
     screen: Screen = 'title',
     inRun = false,
+    snap = true,
     dirty = true
   let last = performance.now(),
     acc = 0,
@@ -54,6 +55,7 @@ function play(v: View) {
       ? new Daily(undefined, audio.cue)
       : new Mode(fixed || Math.floor(Math.random() * 0xffffff), zen, audio.cue)
     progress = new Progress()
+    snap = true
     inRun = true
     show('play')
   }
@@ -111,6 +113,7 @@ function play(v: View) {
         show('results')
         break
       case 'title':
+        snap = true
         inRun = false
         r = new Run()
         show('title')
@@ -143,6 +146,7 @@ function play(v: View) {
       [key]: el.type === 'checkbox' ? el.checked : key === 'cloak' ? el.value : Number(el.value),
     })
     if (el.nextElementSibling) el.nextElementSibling.textContent = el.value
+    dirty = true
     if (key === 'quality') v.resize(o.quality)
     save()
   }
@@ -260,7 +264,10 @@ function play(v: View) {
     }
     audio.update(r, o, playing)
     if (screen === 'photo') photo?.draw(keys, dt)
-    else if (playing || !inRun || dirty) v.draw(r, dt, !inRun, o, dirty)
+    else if (playing || !inRun || dirty) {
+      v.draw(r, inRun && !playing ? 0 : dt, !inRun, o, snap)
+      snap = false
+    }
     dirty = false
     requestAnimationFrame(tick)
   }
@@ -271,6 +278,8 @@ function play(v: View) {
         d: r.d,
         y: r.y,
         x: r.x,
+        camera: [...v.cam.position.toArray(), v.cam.fov],
+        glide: r.glide,
         slide: r.slide,
         wall: r.wall,
         lights: r.lights,
@@ -284,6 +293,7 @@ function play(v: View) {
       seek: (d: number) => {
         r.d = d
         r.stream()
+        snap = true
         progress.distance = d
         dirty = true
       },

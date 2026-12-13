@@ -146,3 +146,22 @@ it('rides a rail, grants a short exit window and kicks away once', () => {
   for (let i = 0; i < 180; i++) r.step(1 / 120, idle)
   expect(r.y).toBe(0)
 })
+
+it.each([1, -1])('pushes clear of rail %i before restoring held steering', (axis) => {
+  const r = new Run(432, true)
+  r.d = (axis === 1 ? 3 : 8) * span + 8
+  r.x = axis * 3.75
+  const tick = (frames: number) => {
+    for (let i = 0; i < frames; i++) r.step(1 / 120, { ...idle, axis })
+  }
+  r.jump()
+  tick(35)
+  expect(r.wall).toBe(axis)
+  r.jump()
+  tick(25)
+  expect(r.x * axis).toBeLessThan(1.8)
+  expect(r.wall).toBe(0)
+  tick(40)
+  expect(r.vx * axis).toBeGreaterThan(7)
+  expect(r.wall).toBe(0)
+})
