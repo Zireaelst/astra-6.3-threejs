@@ -101,6 +101,9 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | node wall.qa.mjs | Verify rail attachment, kick-off and ground recovery |
 | node bench.mjs | Sample a short Zen run at 960 × 540. Set LOW=1 for the lower preset |
 | node soak.mjs | Run six continuous passages at Zen pace 19 and sample audio peaks, frame times and geometry counts. Set SURF=1 to test Zen Surf |
+| node memory.mjs | Drive 14.4 km in each game at a simulated 100 ms per frame, sampling retained heap and buffer capacity after garbage collection |
+| node settings.qa.mjs | Test all quality levels, mute, camera settings and reduced motion on the preview server |
+| node race.qa.mjs | Finish a full production Daily Run and check the saved score on reload |
 | node production.mjs | Check the built game at three aspect ratios with npm run preview active on port 4173 |
 | DRAFT=1 node capture.mjs | Save a small review set under .qa. Omit DRAFT to replace the full-resolution gallery |
 
@@ -138,4 +141,4 @@ ENGINE=firefox node production.mjs
 ENGINE=webkit node production.mjs
 ```
 
-The test launches Journey at three viewport shapes, checks that development helpers are absent and launches Sand Surf. The WebKit test uses the Playwright build of the engine. Native browser and graphics hardware can behave differently.
+The test launches Journey at three viewport shapes, checks that development helpers are absent and launches Sand Surf. The WebKit test uses the Playwright build of the engine. In the development environment, Chromium and WebKit passed. The Firefox process failed while opening its profile, before page navigation. Native browser and graphics hardware can behave differently.

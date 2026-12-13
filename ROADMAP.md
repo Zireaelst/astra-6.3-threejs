@@ -8,14 +8,17 @@
 5. **Challenge** — Daily Run with UTC routes, finish bonus and a separate personal best.
 6. **Engineering and delivery** — automated simulation and browser checks, long-run profiling, visual gallery, relative build paths and local static ZIP packaging.
 
+7. **Verification** — six-region continuous runs, archive validation, Chromium and WebKit launch and controller simulation.
+
 ## In progress
-- Final six-region measurements, static archive checks and owner-review handoff.
+- Extended memory checks and a full-length production race.
 
 ## Planned
 - Compare camera, keyboard and controller response with playtest feedback. Target reductions in Forest and Canyon frame times where representative hardware shows sustained drops.
 - Review long-session music repetition and the legibility of lateral obstacles against the light trails. Evaluate environmental variation from additional seeds before adding more regions.
-- Test release candidates across desktop Safari and Firefox as well as Chromium.
+- Repeat the WebKit smoke test in native Safari and verify Firefox on a host where its profile opens.
 
 ## Blocked
+- The local Playwright Firefox process cannot open a fresh profile. Chromium and WebKit were both verified.
 - Real GPU profiling, physical controller testing and listening checks require access to the relevant hardware. This leaves the 60 FPS hardware target unverified.
 - Remote publication requires explicit owner authorization.

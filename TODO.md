@@ -2,7 +2,7 @@
 
 ## Autonomous tasks
 - Resume from SESSION_STATE.md. Recheck the production build, movement tests and gallery if source changes. Keep release verification separate from development-only seed and seek controls.
-- Extend compatibility coverage to Firefox and WebKit when those Playwright engines are available. Record actual renderer support and results.
+- Re-run Chromium and WebKit launch checks after rendering or input changes.
 - If profiling slower devices, compare Forest canopy overdraw and Canyon geometry cost at the same resolution, seed and quality. Rerun continuous measurements before accepting a performance change.
 
 ## Bugs
@@ -14,5 +14,6 @@ No confirmed critical gameplay defect remains in the tested Chromium configurati
 - Keep packaging, test coverage and visual documentation current. Avoid adding modes without a clear gameplay purpose.
 
 ## Human intervention required
+- **Firefox** — the Playwright Firefox binary exited with “Could not find profile folder” before opening the page. Fresh temporary and dedicated profiles produced the same error. On another desktop with a working Playwright Firefox installation, run npx playwright install firefox and npm run preview, then ENGINE=firefox node production.mjs from a second terminal. This affects Firefox verification only.
 - **Hardware review** — run npm install and npm run dev on a GPU-equipped desktop, open the printed URL and compare Medium and Low over a full cycle. Try both steering schemes with a physical controller. Listen for balance in headphones and speakers. Automated Chromium uses software rendering and simulated buttons. This affects hardware and comfort claims, without blocking local development.
 - **Publication** — the owner must authorize any push or upload. Inspect git status -sb, git log --oneline 9e6c81a..HEAD and the local release/afterlight.zip before deciding. This blocks remote publication only.
