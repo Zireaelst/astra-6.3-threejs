@@ -39,6 +39,14 @@ try {
   await page.keyboard.down('d')
   await page.waitForFunction(() => window.inspectRun().x > 1)
   await page.keyboard.up('d')
+  await page.waitForFunction(() => window.inspectRun().y === 0)
+  const tap = await page.evaluate(async () => {
+    for (const type of ['keydown', 'keyup'])
+      dispatchEvent(new KeyboardEvent(type, { code: 'KeyC' }))
+    await new Promise(requestAnimationFrame)
+    return window.inspectRun().slide
+  })
+  assert.equal(tap, true)
   await page.keyboard.down('c')
   await page.waitForFunction(() => window.inspectRun().slide)
   await page.keyboard.up('c')

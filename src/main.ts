@@ -32,6 +32,7 @@ function play(v: View) {
   addEventListener('pointerdown', unlockAudio)
   addEventListener('keydown', unlockAudio)
   const menuInput = new MenuInput()
+  let controller = false
   let photo: Photo | undefined
   let capture: Action | undefined
   let r = new Run(),
@@ -168,6 +169,7 @@ function play(v: View) {
   }
   onkeydown = (e) => {
     if (e.metaKey || e.altKey) return
+    controller = false
     const k = e.code
     if (capture) {
       e.preventDefault()
@@ -205,6 +207,9 @@ function play(v: View) {
     if (k === 'Space' || k.startsWith('Arrow')) e.preventDefault()
     keys.add(k)
     if (!e.repeat && k === bindings.jump) r.jump()
+    // A quick tap can fall entirely between two rendered frames.
+    if (!e.repeat && (k === bindings.slide || k === 'ControlLeft' || k === 'ControlRight'))
+      r.slideGrace = 0.12
     if (!e.repeat && k === bindings.hide) {
       o.hud = !o.hud
       save()
@@ -232,6 +237,8 @@ function play(v: View) {
     const dt = Math.min(0.15, (now - last) / 1000)
     last = now
     const pad = navigator.getGamepads?.().find((p) => p?.mapping === 'standard')
+    if (pad && (Math.abs(pad.axes[0]) > 0.18 || pad.buttons.some((b) => b.pressed)))
+      controller = true
     const c = input.poll(bindings, pad?.mapping === 'standard' ? pad : undefined)
     if (
       menuInput.poll(pad, screen, () => {
@@ -264,7 +271,7 @@ function play(v: View) {
         lastSave = now
       }
       if (now - lastHud > 70 || dirty) {
-        hud(r)
+        hud(r, controller)
         lastHud = now
       }
     }

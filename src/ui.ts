@@ -1,3 +1,4 @@
+import { hintFor } from './guide'
 import { Daily, dayKey, finishLine } from './daily'
 import { Board, deserts } from './dunes/board'
 import { label, type Action } from './input'
@@ -75,7 +76,7 @@ export function render(screen: Screen, r: Run) {
         button('surf', 'Sand surf') +
         button('surfZen', 'Zen surf'),
     ),
-    play: '<div class="hud"></div><div class="hint"></div>',
+    play: '<div class="hud"></div><div class="hint" role="status"></div>',
     pause: panel(
       'Paused',
       stats(r) +
@@ -162,46 +163,25 @@ export function render(screen: Screen, r: Run) {
   main.innerHTML = pages[screen]
   if (screen === 'title') main.querySelector('nav button')?.classList.add('active')
 }
-export function hud(r: Run) {
+export function hud(r: Run, controller: boolean) {
   main.hidden = !o.hud
   if (main.hidden) return
   const h = main.firstElementChild!,
     hint = main.lastElementChild!
   if (r instanceof Board) {
-    hint.textContent =
+    const message =
       r.flash > 0 && !r.zen
         ? r.feedback
         : r.d % region < 65
           ? deserts[Math.floor(r.d / region) % deserts.length]
           : ''
+    if (hint.textContent !== message) hint.textContent = message
     h.innerHTML = r.zen
       ? ''
       : `<div>${num(r.d)} <small>m</small></div><div><small>BOOST</small> ${Math.round(r.fuel * 100)}%<i style="--flow:${100 * r.fuel}%"></i></div><div>${r.y > 0 ? Math.round((Math.abs(r.spin) * 180) / Math.PI) + '°' : num(r.speed * 3.6) + ' <small>km/h</small>'}</div>`
     return
   }
-  const message = r.zen
-    ? r.d % region < 42
-      ? names[Math.floor(r.d / region) % names.length]
-      : ''
-    : r.wall
-      ? label(bindings.jump) + '  ·  Kick off'
-      : r.d > 137 && r.d < 150 && !r.zen
-        ? 'Jump toward the gold rail  →'
-        : r.stun
-          ? 'Recovering'
-          : r.d % region < 42
-            ? names[Math.floor(r.d / region) % names.length]
-            : r.d < 95 && !r.zen
-              ? label(bindings.jump) +
-                '  ·  Jump     /     ' +
-                label(bindings.sprint) +
-                '  ·  Vault'
-              : r.d < 152 && !r.zen
-                ? label(bindings.slide) +
-                  '  ·  Slide     /     Hold ' +
-                  label(bindings.jump) +
-                  '  ·  Glide'
-                : ''
+  const message = hintFor(r, bindings, controller)
   if (hint.textContent !== message) hint.textContent = message
   h.innerHTML = r.zen
     ? ''
