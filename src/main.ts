@@ -76,7 +76,7 @@ function play(v: View) {
     }
     switch (id) {
       case 'photo':
-        photo = new Photo(v)
+        photo = new Photo(v, r instanceof Board ? undefined : r.d)
         show('photo')
         break
       case 'download':
