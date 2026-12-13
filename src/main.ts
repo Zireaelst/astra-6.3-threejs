@@ -152,7 +152,7 @@ function play(v: View) {
       b.classList.toggle('active', j === (i + buttons.length) % buttons.length),
     )
   }
-  main.onpointerover = (e) => {
+  main.onpointermove = (e) => {
     const b = (e.target as Element).closest('nav button')
     if (b) select(Array.from(main.querySelectorAll('nav button')).indexOf(b))
   }

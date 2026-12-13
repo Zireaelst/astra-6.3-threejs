@@ -29,7 +29,7 @@ Open the local Vite URL. Select **Begin Journey** or **Zen Mode** to activate au
 
 **Daily Run** sets a 1,152 m course with a denser obstacle pattern and a new seed at midnight UTC. Finishing banks your best daily total locally. Collect light for bonus points and finish under 100 seconds for a time bonus.
 
-Customize primary keys under Controls. A standard gamepad supports left-stick steering, A to jump, B to slide, right trigger to sprint and Start to pause. Use a keyboard or mouse for menus.
+Customize primary keys under Controls. A standard gamepad supports left-stick steering, A to jump, B to slide, right trigger to sprint and Start to pause. The D-pad navigates menus. A selects and B goes back. A mouse or keyboard gesture may be needed to activate browser audio.
 
 ## Worlds
 
@@ -41,7 +41,7 @@ Customize primary keys under Controls. A standard gamepad supports left-stick st
 | **Title screen** | **Journey** |
 | ![Live menu](docs/screenshots/main-menu.png) | ![Fragment trail](docs/screenshots/gameplay-flow.png) |
 
-The Forgotten Valley opens at sunset. Every 576 meters the landscape changes, with the next sky and ground palette arriving gradually over the final 130 meters. The five regions cycle indefinitely.
+The Forgotten Valley opens at sunset. Every 576 meters the landscape changes, with the next sky and ground palette arriving gradually over the final 130 meters. The six regions cycle indefinitely. After the Celestial Ruins the trail descends into the Endless Ocean before looping back to the Valley.
 
 Choose **Photo Mode** from Pause to freeze the scene. Use A and D to orbit, W and S for height and the up and down arrows for the lens. H hides the instructions. Space or Save PNG exports the current rendering without the interface.
 
@@ -69,6 +69,10 @@ node bench.mjs
 
 Quality controls grass density and internal resolution. Try Low on integrated graphics. Browser automation with a software renderer is useful for regression checks. Hardware performance needs separate validation.
 
+## Hosting
+
+The production build uses relative paths. To stage a static release, serve the contents of dist over HTTP with index.html at the root of the game folder. The development distance controls are excluded from this build. Test an archive locally before any public release.
+
 ## Status
 
 Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](ROADMAP.md) for validation and remaining work. All six DUNES regions are playable.
@@ -78,6 +82,7 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | Command | Purpose |
 | --- | --- |
 | npm run qa | Exercise the running dev build, including menu input, a saved binding, movement and distant chunk seeks |
+| node input.qa.mjs | Check simulated controller input and recovery from damaged or invalid local preferences |
 | node bench.mjs | Sample a short Zen run at 960 × 540. Set LOW=1 for the lower preset |
 | node soak.mjs | Run six continuous passages at Zen pace 19 and sample audio peaks, frame times and geometry counts. Set SURF=1 to test Zen Surf |
 | node production.mjs | Check the built game at three aspect ratios with npm run preview active on port 4173 |
