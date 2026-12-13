@@ -1,3 +1,4 @@
+import { Daily } from './daily'
 import { names } from './run'
 import { Board } from './dunes/board'
 import { standard } from './input'
@@ -13,6 +14,8 @@ export const defaults = {
   hud: true,
 }
 const initial = {
+  daily: 0,
+  date: '',
   surf: 0,
   surfScore: 0,
   best: 0,
@@ -57,6 +60,13 @@ export class Progress {
       return
     }
     records.worlds = Math.max(records.worlds, Math.min(names.length, 1 + Math.floor(r.d / region)))
+    if (r instanceof Daily) {
+      if (r.complete) {
+        records.daily = Math.max(r.result, r.day === records.date ? records.daily : 0)
+        records.date = r.day
+      }
+      return
+    }
     if (!r.zen) {
       records.best = Math.max(records.best, r.d)
       records.flow = Math.max(records.flow, r.flow)

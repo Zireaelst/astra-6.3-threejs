@@ -87,6 +87,19 @@ try {
     await wait(500)
     console.log(await inspect())
   }
+  await press('Escape')
+  await click('End run')
+  await click('Main menu')
+  await click('Daily Run')
+  await click('Start race')
+  await page.evaluate(() => window.seek(1147))
+  await page.getByRole('heading', { name: 'Finish line' }).waitFor()
+  assert.ok(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('afterlight.records')).daily > 0),
+  )
+  await click('Run again')
+  await page.waitForFunction(() => window.inspectRun().d > 2)
+  assert.ok((await inspect()).d < 100)
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

@@ -27,6 +27,8 @@ Open the local Vite URL. Select **Begin Journey** or **Zen Mode** to activate au
 
 **Journey** rewards near misses, landings and chains of light with a growing score multiplier. Dodge tall pillars, vault low walls and duck beneath lintels. A hit costs momentum. End a run from the pause screen to review it. **Zen** removes hazards and score pressure. Set a pace in Settings and follow the scenery. Both modes contribute to cloak colors in Records.
 
+**Daily Run** sets a 1,152 m course with a denser obstacle pattern and a new seed at midnight UTC. Finishing banks your best daily total locally. Collect light for bonus points and finish under 100 seconds for a time bonus.
+
 Customize primary keys under Controls. A standard gamepad supports left-stick steering, A to jump, B to slide, right trigger to sprint and Start to pause. Use a keyboard or mouse for menus.
 
 ## Worlds

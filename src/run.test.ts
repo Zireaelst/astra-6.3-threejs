@@ -110,3 +110,21 @@ it('forgives a rising jump and a recently released slide', () => {
     expect(r.hits).toBe(0)
   }
 })
+import { Daily, dayKey, finishLine } from './daily'
+it('rotates at midnight UTC and closes the race at a reproducible finish line', () => {
+  const a = new Daily('2026-12-13'),
+    b = new Daily('2026-12-13')
+  expect(dayKey(new Date('2026-12-13T02:59:59+03:00'))).toBe('2026-12-12')
+  expect(a.chunks).toEqual(b.chunks)
+  expect(a.chunks).not.toEqual(new Daily('2026-12-14').chunks)
+  expect(a.chunks.get(1)?.filter((o) => o.kind !== 'light')).toHaveLength(2)
+  for (let i = 0; i < 20000; i++) a.step(1 / 120, idle)
+  expect(a.d).toBe(finishLine)
+  const score = a.result
+  a.step(0.1, idle)
+  expect(a.result).toBe(score)
+  const p = new Progress()
+  p.bank(a)
+  expect(records.daily).toBe(score)
+  expect(records.best).toBe(0)
+})

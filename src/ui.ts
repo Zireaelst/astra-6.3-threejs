@@ -1,3 +1,4 @@
+import { Daily, dayKey, finishLine } from './daily'
 import { Board, deserts } from './dunes/board'
 import { label, type Action } from './input'
 import { bindings } from './save'
@@ -22,6 +23,10 @@ const row = (label: string, value: string) => `<label>${label}<span>${value}</sp
 export const num = (v: number) => Math.floor(v).toLocaleString('en-US')
 const stats = (r: Run) =>
   row('Distance', num(r.d) + ' m') +
+  (r instanceof Daily
+    ? row('Time', r.elapsed.toFixed(2) + ' s') +
+      (r.complete ? row('Daily total', num(r.result)) + row('Best today', num(a.daily)) : '')
+    : '') +
   (r instanceof Board
     ? row('Half turns landed', num(r.tricks))
     : row('Light fragments', num(r.lights))) +
@@ -34,14 +39,30 @@ const range = (key: keyof typeof o, label: string, min = 0, max = 100, step = 1)
 const toggle = (key: 'mute' | 'hud', label: string) =>
   row(label, `<input type="checkbox" data-key="${key}" ${o[key] ? 'checked' : ''}>`)
 export type Screen =
-  'photo' | 'dunes' | 'title' | 'settings' | 'controls' | 'records' | 'play' | 'pause' | 'results'
+  | 'daily'
+  | 'photo'
+  | 'dunes'
+  | 'title'
+  | 'settings'
+  | 'controls'
+  | 'records'
+  | 'play'
+  | 'pause'
+  | 'results'
 export function render(screen: Screen, r: Run) {
   main.className = screen
   const panel = (name: string, body: string, back = true) =>
     `<section><small>A F T E R L I G H T</small><h2>${name}</h2>${body}${back ? button('back', 'Back') : ''}</section>`
   const pages = {
+    daily: panel(
+      'Daily Run',
+      row('UTC route', dayKey()) +
+        row('Best today', a.date === dayKey() ? num(a.daily) : '—') +
+        '<p>Race 1,152 meters through the Valley and Forest. The same route lasts until midnight UTC. Build flow and collect light for 20 bonus points each. Every second under 100 earns another 18 points.</p>' +
+        button('race', 'Start race'),
+    ),
     photo: `<footer><span>A / D · Orbit　 W / S · Height　 ↑ / ↓ · Lens　 H · Hide　 Esc · Back</span>${button('download', 'Save PNG')}</footer>`,
-    title: `<div class="brand">${emblem}<h1>AFTERLIGHT</h1><div class="rule">✦</div><nav>${button('journey', 'Begin Journey') + button('zen', 'Zen Mode') + button('dunes', 'Dunes') + button('records', 'Records') + button('settings', 'Settings') + button('controls', 'Controls')}</nav></div>
+    title: `<div class="brand">${emblem}<h1>AFTERLIGHT</h1><div class="rule">✦</div><nav>${button('journey', 'Begin Journey') + button('zen', 'Zen Mode') + button('dunes', 'Dunes') + button('daily', 'Daily Run') + button('records', 'Records') + button('settings', 'Settings') + button('controls', 'Controls')}</nav></div>
  <footer><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate　 <kbd>Enter</kbd> Select</span><aside><button aria-label="Toggle sound" data-id="mute">${icon(o.mute ? 'mute' : 'sound')}</button><button aria-label="Fullscreen" data-id="full">${icon('full')}</button></aside></footer>`,
     dunes: panel(
       'DUNES',
@@ -67,7 +88,15 @@ export function render(screen: Screen, r: Run) {
       false,
     ),
     results: panel(
-      r instanceof Board ? 'Descent complete' : r.zen ? 'Zen passage' : 'Journey complete',
+      r instanceof Daily
+        ? r.complete
+          ? 'Finish line'
+          : 'Race ended'
+        : r instanceof Board
+          ? 'Descent complete'
+          : r.zen
+            ? 'Zen passage'
+            : 'Journey complete',
       stats(r) + button('restart', 'Run again') + button('title', 'Main menu'),
       false,
     ),
@@ -164,5 +193,5 @@ export function hud(r: Run) {
   if (hint.textContent !== message) hint.textContent = message
   h.innerHTML = r.zen
     ? ''
-    : `<div>${num(r.d)} <small>m</small></div><div><small>FLOW</small> ×${(1 + 4 * r.flow).toFixed(1)}<i style="--flow:${r.flow * 100}%"></i></div><div>✧ ${r.lights}</div>`
+    : `<div>${num(r instanceof Daily ? finishLine - r.d : r.d)} <small>${r instanceof Daily ? 'm left' : 'm'}</small></div><div><small>FLOW</small> ×${(1 + 4 * r.flow).toFixed(1)}<i style="--flow:${r.flow * 100}%"></i></div><div>✧ ${r.lights}</div>`
 }

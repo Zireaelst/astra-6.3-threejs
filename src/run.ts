@@ -24,7 +24,7 @@ export type Item = {
   kind: 'light' | 'arch' | 'barrier' | 'pillar'
   done: boolean
 }
-export function route(i: number, seed: number, zen: boolean) {
+export function route(i: number, seed: number, zen: boolean, daily = false) {
   const rng = random(Math.imul(i, 732139) ^ seed),
     items: Item[] = []
   const add = (d: number, x: number, kind: Item['kind']) =>
@@ -37,7 +37,7 @@ export function route(i: number, seed: number, zen: boolean) {
       lane(),
       i === 1 ? 'barrier' : rng() < 0.33 ? 'pillar' : rng() < 0.5 ? 'arch' : 'barrier',
     )
-    if (i > 7 && rng() < Math.min(0.85, i / 35)) add(36, lane(), 'pillar')
+    if (daily || (i > 7 && rng() < Math.min(0.85, i / 35))) add(36, lane(), 'pillar')
   }
   for (let j = 0; j < 5; j++) add(17 + j * 3, x, 'light')
   return items
@@ -72,11 +72,14 @@ export class Run {
   ) {
     this.stream()
   }
+  get challenge() {
+    return false
+  }
   stream() {
     const n = Math.floor(this.d / span)
     for (const i of this.chunks.keys()) if (i < n - 1 || i > n + 6) this.chunks.delete(i)
     for (let i = Math.max(0, n - 1); i <= n + 6; i++)
-      if (!this.chunks.has(i)) this.chunks.set(i, route(i, this.seed, this.zen))
+      if (!this.chunks.has(i)) this.chunks.set(i, route(i, this.seed, this.zen, this.challenge))
   }
   jump() {
     this.buffer = 0.15
@@ -89,7 +92,7 @@ export class Run {
     this.land = Math.max(0, this.land - t)
     const target = this.zen
       ? pace
-      : 10 + this.flow * 4 + (c.sprint ? 4 : 0) + Math.min(2, this.d / 700)
+      : (this.challenge ? 13 : 10) + this.flow * 4 + (c.sprint ? 4 : 0) + Math.min(2, this.d / 700)
     this.speed = damp(this.speed, this.stun ? 5 : target, this.stun ? 10 : 2, t)
     this.vx = damp(this.vx, c.axis * 9, this.y ? 9 : 15, t)
     this.x = clamp(this.x + t * this.vx, -3.75, 3.75)

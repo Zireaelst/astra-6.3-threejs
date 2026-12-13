@@ -1,3 +1,4 @@
+import { Daily } from './daily'
 import { Photo } from './photo'
 import { Board } from './dunes/board'
 import { Input, keys, standard, assign, type Action } from './input'
@@ -32,10 +33,12 @@ function show(next: Screen) {
   acc = 0
   save()
 }
-function start(zen: boolean, surf = false) {
+function start(zen: boolean, surf = false, daily = false) {
   const fixed = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('seed')) : 0
   const Mode = surf ? Board : Run
-  r = new Mode(fixed || Math.floor(Math.random() * 0xffffff), zen, audio.cue)
+  r = daily
+    ? new Daily(undefined, audio.cue)
+    : new Mode(fixed || Math.floor(Math.random() * 0xffffff), zen, audio.cue)
   progress = new Progress()
   inRun = true
   show('play')
@@ -67,10 +70,20 @@ function action(id: string) {
     case 'surfZen':
       start(id === 'surfZen', true)
       break
+    case 'daily':
+      show('daily')
+      break
+    case 'race':
+      start(false, false, true)
+      break
     case 'journey':
     case 'zen':
     case 'restart':
-      start(id === 'zen' || (id === 'restart' && r.zen), id === 'restart' && r instanceof Board)
+      start(
+        id === 'zen' || (id === 'restart' && r.zen),
+        id === 'restart' && r instanceof Board,
+        id === 'restart' && r instanceof Daily,
+      )
       break
     case 'controls':
     case 'settings':
@@ -202,6 +215,11 @@ function tick(now: number) {
       acc -= 1 / 120
     }
     progress.bank(r)
+    if (r instanceof Daily && r.complete) {
+      show('results')
+      requestAnimationFrame(tick)
+      return
+    }
     if (now - lastSave > 3000) {
       save()
       lastSave = now
