@@ -1,3 +1,4 @@
+import { MenuInput } from './menuInput'
 import { Daily } from './daily'
 import { Photo } from './photo'
 import { Board } from './dunes/board'
@@ -24,6 +25,7 @@ if (renderer) play(renderer)
 function play(v: View) {
   const audio = new Sound(),
     input = new Input()
+  const menuInput = new MenuInput()
   let photo: Photo | undefined
   let capture: Action | undefined
   let r = new Run(),
@@ -219,8 +221,16 @@ function play(v: View) {
   function tick(now: number) {
     const dt = Math.min(0.15, (now - last) / 1000)
     last = now
-    const pad = navigator.getGamepads?.()[0]
+    const pad = navigator.getGamepads?.().find((p) => p?.mapping === 'standard')
     const c = input.poll(bindings, pad?.mapping === 'standard' ? pad : undefined)
+    if (
+      menuInput.poll(pad, screen, () => {
+        if (screen === 'pause') show('play')
+        else if (screen === 'results') action('title')
+        else if (screen !== 'title') action('back')
+      })
+    )
+      c.pressed = false
     if (c.pause) {
       if (screen === 'play') show('pause')
       else if (screen === 'pause') show('play')

@@ -344,3 +344,7 @@ section {
   outline: 2px solid #ffdb8f;
   outline-offset: 3px;
 }
+section .active:focus {
+  outline: 1px solid #ffe085;
+  outline-offset: 2px;
+}
