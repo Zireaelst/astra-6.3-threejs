@@ -142,7 +142,9 @@ In Sand Surf, the Glass Sea reduces grip and the Eternal Storm adds a crosswind.
 
 Carve with A and D. Hold C to drift and build boost. Spend it with Shift. Jump with Space or ride a crest at speed, then hold C in the air to spin. Release near multiples of 180° to land in alignment. Direction changes affect rotation. Landing an odd number of half-turns swaps your lead foot until you switch back. The board samples height and lateral slope continuously, carrying velocity over the crests. Its physics, terrain and tracks live under src/dunes.
 
-Run node dunes.qa.mjs to test both modes, the board controls, restart, record saving and returning to the original game. CAPTURE=1 node dunes.qa.mjs refreshes these screenshots.
+![Carving after a 180° landing](docs/screenshots/switch.png)
+
+Run node dunes.qa.mjs to test both modes, the board controls, restart, record saving and returning to the original game. CAPTURE=1 node dunes.qa.mjs refreshes the region screenshots. CAPTURE=1 node switch.qa.mjs captures a switch landing.
 
 ### Browser compatibility checks
 
