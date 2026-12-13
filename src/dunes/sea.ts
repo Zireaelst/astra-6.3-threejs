@@ -1,0 +1,128 @@
+import * as T from 'three'
+import {damp,region,span,random,clamp} from '../run'
+import {colors,forest,palettes} from '../sky'
+import {guardian} from '../guardians'
+import {Board,drop,sand,slope} from './board'
+import type {Traveler} from '../traveler'
+type P=[number,number,number]
+const sandMat=new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})
+const gold=new T.Color('#ffdb89'),hot=new T.Color('#f39841'),cool=new T.Color('#a24640'),stone=new T.Color('#42203b')
+const sample=(x:number,d:number,s:number):P=>[x,sand(x,d)-s*drop,-s]
+class Bank extends T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>{
+ index=-99
+ seed=0
+ constructor(){super(new T.BufferGeometry(),sandMat)}
+ fill(index:number,seed:number){
+ this.index=index;this.seed=seed
+ const base=index*span,canyon=base>=0&&Math.floor(base/region)%2===1,r=random(seed^Math.imul(index,378377))
+ const points:number[]=[],rgb:number[]=[]
+ const tri=(a:P,b:P,c:P,color:T.Color)=>{
+ points.push(...a,...b,...c)
+ for(let i=0;i<3;i++)rgb.push(color.r,color.g,color.b)
+ }
+ function quad(a:P,b:P,c:P,e:P,color:T.Color){tri(a,b,c,color);tri(a,c,e,color)}
+ const cols=[-115,-72,-49,-36,-27,-22,-18,-15,...Array.from({length:27},(_,i)=>i-13),15,18,22,27,36,49,72,115]
+ for(let j=1;j<cols.length;j++)for(let s=0;s<span;s++){
+ const x=cols[j-1],z=cols[j]
+ const a=sample(x,base+s,s),b=sample(z,base+s,s),c=sample(z,base+s+1,s+1),e=sample(x,base+s+1,s+1)
+ const light=(a[1]-b[1])/(z-x)*.82+(e[1]-a[1])*.75+.36
+ const tint=hot.clone().lerp(gold,clamp(light*1.5)).lerp(cool,clamp(.28-light)*.88)
+ tint.multiplyScalar(.95+.03*r()+.05*Math.sin(x*.46+s*1.2))
+ if(canyon)tint.lerp(cool,.29*clamp(Math.min(s,span-s)/6))
+ quad(a,b,c,e,tint)
+ }
+ const cliff=(x:number,y:number,s:number,w:number,h:number,color:T.Color)=>{
+ const p=(j:number,k:number):P=>[x+Math.sin(j*Math.PI/4)*w*(1-.26*k)+k*w*.28,y+h*k,-s+Math.cos(j*Math.PI/4)*w*(1-.26*k)]
+ for(let j=0;j<8;j++){
+ const c=color.clone().multiplyScalar(.62+.4*Math.sin(j*.79)+r()*.15)
+ quad(p(j,0),p(j+1,0),p(j+1,1),p(j,1),c)
+ tri(p(j,1),p(j+1,1),[x+w*.28,y+h,-s],hot)
+ }
+ }
+ for(const side of [-1,1]){
+ for(let j=0;j<(canyon?12:4);j++){
+ const w=canyon?5+r()*10:1+r()*2
+ const x=side*(15+w+r()*(canyon?20:54)),s=r()*span
+ const y=sand(x,base+s)-drop*s-7,h=canyon?22+r()*39:8+r()*18
+ cliff(x,y,s,w,h,stone)
+ cliff(x+w*.28,y+h-1.1,s,w*.78,.62,canyon?cool:gold)
+ }
+ }
+ if(canyon){
+ const x=(index%2?1:-1)*24
+ guardian(x,-3,-25,6.2,quad)
+ }else{
+ const x=(index%2?1:-1)*19,y=sand(x,base+29)-drop*29+4
+ const ring=(j:number,w:number):P=>[x+Math.cos(j*Math.PI/18)*w,y+Math.sin(j*Math.PI/18)*w,-29+Math.sin(j*Math.PI/18)*2]
+ for(let j=0;j<36;j++){
+ if(j%9===4)continue
+ quad(ring(j,9),ring(j,11),ring(j+1,11),ring(j+1,9),stone)
+ quad(ring(j,8.6),ring(j,8.9),ring(j+1,8.9),ring(j+1,8.6),gold)
+ }
+ }
+ for(const [key,data] of [['position',points],['color',rgb]] as const){
+ let attr=this.geometry.getAttribute(key) as T.BufferAttribute
+ if(!attr){
+ attr=new T.BufferAttribute(new Float32Array(90000),3);this.geometry.setAttribute(key,attr)
+ }
+ attr.array.set(data);attr.needsUpdate=true
+ }
+ this.geometry.setDrawRange(0,points.length/3)
+ this.geometry.boundingSphere=new T.Sphere(new T.Vector3(0,8,-24),142)
+ }
+}
+function deck(){
+ const g=new T.Group()
+ for(const [w,h,color] of [[.39,.04,0x351634],[.37,.08,0xf8982b],[.33,.105,0x542340],[.038,.12,0xffdb69]]){
+ const geo=new T.PlaneGeometry(1,1,2,20),p=geo.attributes.position
+ for(let j=0;j<=20;j++)for(let i=0;i<=2;i++){
+ const a=j/10-1
+ p.setXYZ(3*j+i,(i-1)*w*(1-.74*a**8),h+.22*a**8,1.48*a)
+ }
+ g.add(new T.Mesh(geo,new T.MeshBasicMaterial({color,side:T.DoubleSide})))
+ }
+ return g
+}
+export class Sea extends T.Group{
+ banks=Array.from({length:6},()=>new Bank())
+ board=deck()
+ spray=new T.BufferGeometry()
+ pitch=0
+ constructor(){
+ super()
+ this.spray.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(270*3),3))
+ const cloud=new T.Points(this.spray,new T.PointsMaterial({color:0xffdb85,size:.067,transparent:true,opacity:.74}))
+ cloud.frustumCulled=false
+ this.add(...this.banks,cloud)
+ }
+ update(r:Board,hero:Traveler,t:number,dt:number,blend:number){
+ const d=r.d,i=Math.floor(d/span)
+ const canyon=Math.floor(d/region)%2===1?1-blend:blend
+ colors.forEach((c,k)=>c.copy(palettes[0][k]).lerp(palettes[2][k],canyon))
+ forest.value=0
+ for(let j=i-1;j<=i+4;j++){
+ const m=this.banks[(j+6)%6]
+ if(m.index!==j||m.seed!==r.seed)m.fill(j,r.seed)
+ m.position.set(0,(d-j*span)*drop,d-j*span)
+ }
+ const y=sand(r.x,d)
+ this.pitch=damp(this.pitch,r.y?-.06:Math.atan(slope(r.x,d)),10,dt)
+ hero.rotation.set(this.pitch,r.spin-r.vx*.039,r.roll,'YXZ')
+ hero.torso.rotation.y=-.39
+ hero.torso.position.y=.8-.13*r.drift
+ for(let j=0;j<2;j++){
+ const side=j===0?-1:1,l=hero.legs[j]
+ l.position.set(.09*side,.78,.29*side)
+ l.rotation.x=.59;l.children[1].rotation.x=-1.15
+ hero.arms[j].rotation.z=side*(.99+r.drift*.44)
+ }
+ this.board.position.copy(hero.position);this.board.rotation.copy(hero.rotation)
+ const p=this.spray.attributes.position
+ for(let j=0;j<p.count;j++){
+ const a=(j*.618+t*1.82)%1,side=j%2?1:-1
+ const x=r.x+side*a*(.64+1.2*r.drift)-r.vx*a*.13
+ p.setXYZ(j,x,y+a*(.48+r.drift)*Math.sin(j*92)+.16+a*.45,a*3.7+.45)
+ }
+ this.spray.setDrawRange(0,r.y>.12?0:100+Math.floor(170*r.drift));p.needsUpdate=true
+ }
+}
