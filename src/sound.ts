@@ -1,4 +1,5 @@
 import { names } from './run'
+import { melody } from './score'
 import { Board, deserts } from './dunes/board'
 import { Run, region } from './run'
 export const mix = { master: 68, music: 62, effects: 66, ambient: 52, mute: false }
@@ -9,6 +10,7 @@ export class Sound {
   private effects!: GainNode
   private wind!: GainNode
   private filter!: BiquadFilterNode
+  private targets = new WeakMap<AudioParam, number>()
   private next = 0
   private beat = 0
   private note = 0
@@ -62,7 +64,7 @@ export class Sound {
     s.stop(now + duration)
   }
   cue = (event: string) => {
-    if (!this.context) return
+    if (this.context?.state !== 'running') return
     const pitch = [587, 740, 880, 1109, 1319, 1175, 880, 740]
     if (event === 'light' || event === 'pass')
       this.tone(pitch[this.note++ % 8], 1.23, 0.085, 0.019, this.effects)
@@ -78,9 +80,13 @@ export class Sound {
       )
   }
   update(r: Run, o: typeof mix, playing: boolean) {
-    if (!this.context) return
+    if (this.context?.state !== 'running') return
     const now = this.context.currentTime
-    const set = (a: AudioParam, v: number) => a.setTargetAtTime(v, now, 0.18)
+    const set = (a: AudioParam, v: number) => {
+      if (this.targets.get(a) === v) return
+      this.targets.set(a, v)
+      a.setTargetAtTime(v, now, 0.18)
+    }
     set(this.master.gain, o.mute ? 0 : o.master / 100)
     set(this.music.gain, (o.music / 100) * (playing ? 1 : 0.42))
     set(this.effects.gain, o.effects / 100)
@@ -97,7 +103,10 @@ export class Sound {
         (surf ? r.drift * 1700 : 0),
     )
     if (this.next > now) return
-    this.next = now + (surf && !r.zen ? 0.59 - r.flow * 0.1 : r.zen ? 0.84 : 0.73 - r.flow * 0.14)
+    // Keep the musical clock independent of animation-frame jitter.
+    this.next =
+      Math.max(this.next, now - 0.08) +
+      (surf && !r.zen ? 0.59 - r.flow * 0.1 : r.zen ? 0.84 : 0.73 - r.flow * 0.14)
     const j = this.beat++ % 32,
       base = 146.83 * 2 ** ([0, -5, -2, -7][Math.floor(j / 8)] / 12)
     if (j % 8 === 0)
@@ -110,9 +119,9 @@ export class Sound {
       if (b === 5 && j % 4 === 0) this.tone(72, 2, 0.16, 0.13, this.music, 32)
       if (j % 4 === 2) this.tone(base * 3, 1.2, 0.039, 0.04, this.music)
     }
-    const melody = [0, 7, 12, 16, 14, 7, 9, 4, 7, 12, 19, 16, 14, 12, 7, 9]
-    if (j % 2 === 0 || r.flow > 0.7) {
-      const f = 293.66 * 2 ** ((melody[(Math.floor(j / 2) + 5 * b) % 16] + (b === 1 ? 12 : 0)) / 12)
+    const pitch = melody(this.beat - 1, b, surf, r.flow)
+    if (pitch !== null) {
+      const f = 293.66 * 2 ** ((pitch + (b === 1 ? 12 : 0)) / 12)
       this.tone(f, 3.6, 0.041 + 0.028 * r.flow, 0.13, this.music)
       if (!surf && b === 5) this.tone(f * 0.75, 4.8, 0.049, 0.47, this.music)
       if (b === 3) this.tone(f * 2.99, 4.2, 0.015, 0.32, this.music)

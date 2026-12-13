@@ -25,6 +25,12 @@ if (renderer) play(renderer)
 function play(v: View) {
   const audio = new Sound(),
     input = new Input()
+  // Controller buttons may launch a run without satisfying autoplay policy.
+  const unlockAudio = () => {
+    if (audio.context?.state === 'suspended') audio.start()
+  }
+  addEventListener('pointerdown', unlockAudio)
+  addEventListener('keydown', unlockAudio)
   const menuInput = new MenuInput()
   let photo: Photo | undefined
   let capture: Action | undefined
