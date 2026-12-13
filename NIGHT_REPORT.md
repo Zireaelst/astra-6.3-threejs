@@ -73,3 +73,18 @@ DUNES development began after base verification. The board integrates local slop
 ![Moonlit Desert](docs/screenshots/dunes-moonlit.png)
 
 Node dunes.qa.mjs passed switching between modes, drift, jump, restart, score saving, visits to six regions, and returning to Journey. Photo Mode passed the PNG download and pause check. Main-world polish added a ringed planet, levitating architecture, ice spires, aurora, and falling snow. The daily race and movement timing took the suite to 15 passing tests. The optional ocean is under visual review.
+
+## Continuous main-world profile · 03:11 TRT
+
+The five-region build ran 3,458 m continuously at 960 × 540 on Low in Chromium SwiftShader. This measurement preceded Ocean integration. It ran in an isolated Vite page while development and unit checks continued on the same machine. Peak audio sample was 0.252 and the measured geometry count plateaued at 24.
+
+| Region | Mean FPS | Frame time p95 |
+| --- | ---: | ---: |
+| Valley | 57.35 | 20.4 ms |
+| Forest | 51.46 | 23.3 ms |
+| Expanse | 59.74 | 19.5 ms |
+| Peaks | 57.97 | 19.6 ms |
+| Celestial | 57.91 | 19.9 ms |
+| Valley return | 58.15 | 20.2 ms |
+
+The build now emits independently cacheable engine and game bundles, removing the oversized-chunk warning without increasing its limit. Static assets resolve relative to the entry page. Additional work includes a controller menu, landing feedback control, reduced motion preference, fallback for malformed saves and a WebGL startup message.
