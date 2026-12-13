@@ -65,7 +65,7 @@ Quality controls grass density and internal resolution. Try Low on integrated gr
 
 ## Status
 
-Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](ROADMAP.md) for validation and remaining work. DUNES is gated on base-game polish.
+Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](ROADMAP.md) for validation and remaining work. The first two DUNES regions are playable.
 
 ## Verification tools
 
@@ -78,3 +78,17 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | DRAFT=1 node capture.mjs | Save a small review set under .qa. Omit DRAFT to replace the full-resolution gallery |
 
 Keep the server running without source edits during measurements. The browser harness uses isolated Chromium profiles and a fixed seed for the gallery. The production game excludes distance-seek helpers.
+
+## AFTERLIGHT: DUNES
+
+![Carving into the sunset](docs/screenshots/dunes-sunset.png)
+
+Select **Dunes** from the live menu. Choose **Sand surf** for score and combos or **Zen surf** for relaxed riding. Both travel from the Golden Dunes to the Canyon of Giants. Surf records are separate from Journey scores.
+
+| Golden Dunes | Canyon of Giants |
+| --- | --- |
+| ![Board HUD](docs/screenshots/dunes-gameplay.png) | ![Canyon descent](docs/screenshots/dunes-canyon.png) |
+
+Carve with A and D. Hold C to drift and build boost. Spend it with Shift. Jump with Space or ride a crest at speed, then hold C in the air to spin. Release near multiples of 180° to land in alignment. Direction changes affect rotation. The board samples height and lateral slope continuously, carrying velocity over the crests. Its physics, terrain and tracks live under src/dunes.
+
+Run node dunes.qa.mjs to test both modes, the board controls, restart, record saving and returning to the original game. CAPTURE=1 node dunes.qa.mjs refreshes these screenshots.
