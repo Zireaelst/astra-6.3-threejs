@@ -64,3 +64,12 @@ The production preview also passed Journey launch, sprint and jump input, pause,
 
 ### Gate decision · 02:59 TRT
 Pass for starting expansion development. Base production build, launch, nine tests, Playwright interactions including rebinding and persistence, both modes, continuous transitions and sound output passed. Reviewed actual art and camera framing across all three biomes. Fixed-step response, buffering and recovery are exercised. No critical issue identified. README and gallery are current. The Low preset delivered playable software-rendered performance. A follow-up 75-frame Forest sample at 700 m improved from 38.6 to 52.3 FPS after reducing Low canopy geometry and culling through dense fog. This is a development gate, not a hardware 60 FPS certification or a substitute for player feedback.
+
+## Expansion milestone · 03:10 TRT
+
+DUNES development began after base verification. The board integrates local slope, lateral inertia, drift, natural takeoff, gravity, half-turn alignment and boost reserve at fixed timesteps. Sand Surf and Zen Surf cover six environments. The latter suppresses gusts and slippery handling. Expansion records remain separate from Journey. New art includes broken solar rings, canyon masks, observatories, moon crescents, glass spires and spiral storm columns.
+
+![Golden Dunes](docs/screenshots/dunes-sunset.png)
+![Moonlit Desert](docs/screenshots/dunes-moonlit.png)
+
+Node dunes.qa.mjs passed switching between modes, drift, jump, restart, score saving, visits to six regions, and returning to Journey. Photo Mode passed the PNG download and pause check. Main-world polish added a ringed planet, levitating architecture, ice spires, aurora, and falling snow. The daily race and movement timing took the suite to 15 passing tests. The optional ocean is under visual review.
