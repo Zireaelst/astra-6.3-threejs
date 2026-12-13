@@ -3,7 +3,7 @@
 ## 2026-12-13 · Second polish pass
 
 - Added paired jump and slide chevrons, larger pillar crosses and opening hints that follow the actual obstacles and input device.
-- Preserved wall kick momentum while steering. Buffered quick slides and kept the camera steady when pausing.
+- Preserved wall kick momentum while steering. Buffered quick slides and kept the camera steady when pausing. Fixed low Photo Mode orbits behind gold rails.
 - Improved keyboard focus after controller use. Added audio recovery on the next key or pointer gesture.
 - Expanded both soundtracks to four verses, with high-flow responses and syncopation in DUNES.
 - Kept the lead foot after half turns, added landing compression and made sand tracks and ribbons consistent across frame rates.

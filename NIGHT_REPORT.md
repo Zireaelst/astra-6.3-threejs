@@ -198,3 +198,26 @@ All 28 Vitest cases passed across six files. The production build and format che
 Chromium 160.0.8195.19 and Playwright WebKit 27.2 passed the production Journey smoke check at three aspect ratios and launched Sand Surf. The high-DPI settings test passed. The extracted ZIP launched all five modes from a nested directory without external requests. The static distribution measured 611,572 bytes and the local ZIP measured 163,581 bytes. The 18 full-HD gallery frames include three new movement captures and refreshed Journey screenshots.
 
 The full WebKit daily race finished at 1,152 m in 72.26 simulation seconds. Its 3,710-point daily total survived reload. The new rail sweep crossed 14 alternating walls across all regions at maximum Zen pace and FOV. Its minimum sampled lateral camera-center clearance was 1.26 m. A separate low photo orbit at 161 m exposed occlusion by the back of a rail. Photo Mode needs its own lens constraint.
+
+### Final camera and memory validation
+
+The low Photo Mode orbit is fixed at cf90002. The regression reproduced it with only 59 red pixels in the sampled center of the right-rail shot. The corrected camera showed 418 at the right rail and 421 at the left, and both screenshots were inspected. The lens stops inside the wall and responds immediately to reversed steering.
+
+The initial wide-orbit harness loaded two instances of the board module during hot reload. This rendered runner scenery at board coordinates and produced a false obstruction in the Buried Kingdom. The test now imports through a single fixture and asserts that the active scene matches the requested mode. All 48 wide views passed on two seeds without changing the DUNES camera. Paired renders with the traveler visible and hidden differed by at least 55 sampled pixels in Journey and 66 in DUNES. This is a regression check for severe occlusion. Individual screenshots still require composition review.
+
+The following Chromium samples used scripted inputs, 100 ms of simulation per rendered frame and garbage collection before reading retained memory. The last production change after this check affects Photo Mode only.
+
+| Mode | Meters sampled | Heap bytes | Backing storage bytes | Geometries |
+| --- | --- | --- | --- | --- |
+| Journey | 3,611 → 14,418 | 6,428,268 → 6,652,468 | 19,420,772 → 19,420,805 | 27 |
+| Sand Surf | 3,620 → 14,410 | 6,970,732 → 6,950,576 | 23,757,147 → 23,756,920 | 39 |
+
+Both passed the 8 MiB growth budget. These results do not measure GPU memory or multihour retention.
+
+### Session 02 handoff
+
+As of 13:29 TRT on 13 December 2026 both games are ready for local review. Final counts are 33 files in src and 3,928 lines including tests and styles. The final build passed formatting and all 29 Vitest cases across seven files, with zero failures. The full Chromium game suite, both production browser checks, camera checks and extracted archive test passed. The rebuilt distribution is 611,861 bytes and the local review ZIP is 163,681 bytes. All 18 README images were confirmed at 1920 × 1080.
+
+Branch main started at c3da23c and reached the last automated visibility test at 9f6654f. This handoff brings the session to 18 new local commits, 62 since the original 9e6c81a. Use git log -1 --oneline for the handoff hash. No push or publication occurred. The tracked working tree is clean at handoff. Use npm install, npm run dev, npm run test and npm run build. npm run package regenerates the local archive.
+
+Next prioritize issues observed on representative displays, physical gamepads and speakers, then keyboard and controller navigation at high browser zoom. Firefox profile startup remains unverified. TODO.md contains exact human checks. No manual step blocks local play.

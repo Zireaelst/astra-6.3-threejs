@@ -4,9 +4,10 @@
 - Resume from SESSION_STATE.md. Recheck the production build, movement tests and gallery if source changes. Keep release verification separate from development-only seed and seek controls.
 - Re-run Chromium and WebKit launch checks after rendering or input changes.
 - For device comparisons run QUALITY=1 node profile.mjs on the development server. Match the Forest, Canyon and Valley measurements in NIGHT_REPORT.md. Rerun continuous measurements before accepting a performance change.
+- Run node photo.qa.mjs and node rails.qa.mjs after camera changes. Run node visibility.qa.mjs for the 48 obstacle and crest cases. Further scope includes browser zoom and narrow viewports with controller navigation.
 
 ## Bugs
-No confirmed critical gameplay defect remains in the tested Chromium configuration. Regression risks include camera clipping near sharply curved rails, occasional variation in generated shoreline intersections and stutter on chunk replacement. Chromium heap and buffer sampling covers one seed and two modes. It cannot establish a memory ceiling for all machines.
+No confirmed critical gameplay defect remains in the tested Chromium configuration. The low Photo Mode rail occlusion has been fixed. Regression risks include photo clipping near other scenery, occasional variation in generated shoreline intersections and stutter on chunk replacement. Chromium heap and buffer sampling covers one seed and two modes. It cannot establish a memory ceiling for all machines.
 
 ## Improvements
 - Review the new chevrons, switch stance and 128-beat score on varied monitors and audio equipment. Check long sessions for repetition.

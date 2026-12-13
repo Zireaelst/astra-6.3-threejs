@@ -56,7 +56,7 @@ The Forgotten Valley opens at sunset. Every 576 meters the landscape changes, wi
 
 ![Sunlit crossing in the Endless Ocean](docs/screenshots/endless-ocean.png)
 
-Choose **Photo Mode** from Pause to freeze the scene. Use A and D to orbit, W and S for height and the up and down arrows for the lens. H hides the instructions. Space or Save PNG exports the current rendering without the interface.
+Choose **Photo Mode** from Pause to freeze the scene. Use A and D to orbit, W and S for height and the up and down arrows for the lens. Near gold rails the orbit stops before the camera passes through the stone. H hides the instructions. Space or Save PNG exports the current rendering without the interface.
 
 ## Development
 
@@ -110,6 +110,9 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | node audio.qa.mjs | Launch by simulated gamepad, suspend the real audio graph and measure its recovery, mute and restoration |
 | node switch.qa.mjs | Land a half-turn, carve in the new stance and restart |
 | node input.qa.mjs | Check simulated controller input and recovery from damaged or invalid local preferences |
+| node rails.qa.mjs | Check both wall directions, contact and camera clearance across the six regions |
+| node visibility.qa.mjs | Compare paired renders with and without the traveler in 48 low, wide orbits across both games |
+| node photo.qa.mjs | Confirm the cloak remains visible during low orbits at both rails |
 | node wall.qa.mjs | Verify rail attachment, held steering on kick-off, glide and pause framing. Set CAPTURE=1 for the two movement screenshots |
 | QUALITY=1 node profile.mjs | Compare fixed 960 × 540 Forest, Canyon and Valley sweeps on Medium. Use 0 for Low |
 | node bench.mjs | Sample a short Zen run at 960 × 540. Set LOW=1 for the lower preset |

@@ -12,7 +12,7 @@
 
 8. **Regression** — full-length production daily race, saved score on reload, remapped inputs and simulated gamepad tests, quality changes, and extended retention sampling.
 
-9. **Second polish pass** — measured route sweeps, instanced hazard inlays and pickups, sky occlusion, bounded terrain uploads, wall steering recovery, steady pause framing, seeded opening hints, menu focus, distance-based trails, switch landings and four musical verses.
+9. **Second polish pass** — measured route sweeps, instanced hazard inlays and pickups, sky occlusion, bounded terrain uploads, wall steering recovery, steady pause framing, seeded opening hints, menu focus, distance-based trails, switch landings four musical verses and Photo Mode rail clearance.
 
 ## In progress
 - Local owner review candidate. No active implementation blocker.
