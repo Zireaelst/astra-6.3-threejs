@@ -78,7 +78,14 @@ Use the four presets in Settings to balance internal resolution and vegetation d
 
 ## Hosting
 
-The production build uses relative paths. To stage a static release, serve the contents of dist over HTTP with index.html at the root of the game folder. The development distance controls are excluded from this build. Test an archive locally before any public release.
+The production build uses relative paths. To stage a static release, serve the contents of dist over HTTP with index.html at the root of the game folder. The development distance controls are excluded from this build. On a machine with zip and unzip, run these commands to build a local review archive and test the extracted copy. The ZIP is an ignored build output. It includes the Three.js license.
+
+```sh
+npm run package
+node archive.qa.mjs
+```
+
+The archive test serves release/afterlight.zip from a temporary subdirectory on loopback, launches all five modes in Chromium and checks for off-site requests. No publishing step is included.
 
 ## Status
 
@@ -88,6 +95,7 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 
 | Command | Purpose |
 | --- | --- |
+| npm run qa:game | Run the main browser suite, controller recovery, wall-run and DUNES tests in sequence |
 | npm run qa | Exercise the running dev build, including menu input, a saved binding, movement and distant chunk seeks |
 | node input.qa.mjs | Check simulated controller input and recovery from damaged or invalid local preferences |
 | node wall.qa.mjs | Verify rail attachment, kick-off and ground recovery |
