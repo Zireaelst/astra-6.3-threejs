@@ -126,16 +126,18 @@ export function sky() {
  float cloud=fb(p*vec2(3.,23.)+vec2(clock*.012,4.));
  c=mix(c,col[2]*1.2,smoothstep(.57,.77,cloud)*.43);
  vec2 star=p*142.;c+=step(.993-.043*cosmos-.039*night,hash(floor(star)))*(1.-smoothstep(.0,.19,length(fract(star)-.5)))*(.35+night+cosmos*1.3);
- for(int i=0;i<4;i++){
+ // Near ridges completely occlude every more distant layer.
+ for(int i=3;i>=0;i--){
  float k=float(i);
+ if(p.y>.400-k*.056+.10*abs(p.x))continue;
  float x=p.x*4.+k*13.;
  float ridge=fb(vec2(x,12.))+noise(vec2(x*23.,k))*.055;
  float y=(ridge-.42)*.43+.126-k*.056+.10*abs(p.x)-.10*exp(-6.*abs(p.x-.27));
  vec3 rock=mix(col[3],col[7],.14+k*.20);
- if(p.y<y)c=mix(rock,col[3],clamp((y-p.y)*3.,0.,.66));
+ if(p.y<y){c=mix(rock,col[3],clamp((y-p.y)*3.,0.,.66));break;}
  }
  // A loose flock on the thermals
- for(int i=0;i<9;i++){
+ if(p.y>.22&&p.y<.34&&p.x>-.02&&p.x<.43)for(int i=0;i<9;i++){
  float j=float(i);vec2 b=p-vec2(.055+.037*j+.055*sin(clock*.11+j),.27+.043*sin(j*4.+clock*.17));
  float w=abs(b.x);float a=.011+.006*sin(j*2.);
  if(w<a&&abs(b.y-w*(.38+.38*sin(clock*3.+j))+.002*sin(w*330.))<.0018*(1.-w/a)) c*=.24;
