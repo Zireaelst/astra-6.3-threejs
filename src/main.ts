@@ -163,10 +163,12 @@ function play(v: View) {
       b.classList.toggle('active', j === (i + buttons.length) % buttons.length),
     )
   }
-  main.onpointermove = (e) => {
+  const highlight = (e: Event) => {
     const b = (e.target as Element).closest('nav button')
     if (b) select(Array.from(main.querySelectorAll('nav button')).indexOf(b))
   }
+  main.addEventListener('focusin', highlight)
+  main.onpointermove = highlight
   onkeydown = (e) => {
     if (e.metaKey || e.altKey) return
     controller = false
@@ -179,15 +181,41 @@ function play(v: View) {
     if (
       screen === 'title' &&
       ['ArrowUp', 'ArrowDown', 'Enter', 'Space'].includes(k) &&
-      !(e.target instanceof HTMLButtonElement)
+      (!(e.target instanceof HTMLButtonElement) || !!e.target.closest('nav'))
     ) {
       e.preventDefault()
       const buttons = Array.from(main.querySelectorAll<HTMLButtonElement>('nav button')),
         i = buttons.findIndex((b) => b.classList.contains('active'))
       if (k === 'Enter' || k === 'Space') {
         if (!e.repeat) buttons[i].click()
-      } else select(i + (k === 'ArrowUp' ? -1 : 1))
+      } else {
+        const index = (i + buttons.length + (k === 'ArrowUp' ? -1 : 1)) % buttons.length
+        select(index)
+        buttons[index].focus()
+      }
       return
+    }
+    if (
+      (k === 'ArrowUp' || k === 'ArrowDown') &&
+      main.querySelector('section') &&
+      !(e.target instanceof HTMLSelectElement) &&
+      !(e.target instanceof HTMLInputElement)
+    ) {
+      const items = Array.from(
+        main.querySelectorAll<HTMLElement>('section button,section input,section select'),
+      )
+      if (items.length) {
+        e.preventDefault()
+        const i = items.indexOf(document.activeElement as HTMLElement)
+        const index =
+          i < 0
+            ? k === 'ArrowUp'
+              ? items.length - 1
+              : 0
+            : (i + items.length + (k === 'ArrowUp' ? -1 : 1)) % items.length
+        items[index].focus()
+        return
+      }
     }
     if (k === 'Escape' && !e.repeat) {
       if (screen === 'play') show('pause')
