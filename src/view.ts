@@ -75,6 +75,7 @@ export class View {
   cam = new T.PerspectiveCamera(57, 1, 0.055, 530)
   renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   sea?: Sea
+  railOffset = 0
   hero = new Traveler()
   sky = sky()
   land = Array.from({ length: 6 }, () => new Land())
@@ -197,7 +198,8 @@ export class View {
       for (let j = counts[key] || 0; j < arr.length; j++) arr[j].visible = false
     const x = surf ? r.x : bend(d) + r.x,
       y = surf ? sand(x, d) : height(d)
-    this.hero.position.set(x, y + r.y, 0)
+    this.railOffset = snap ? r.wall * 0.31 : damp(this.railOffset, r.wall * 0.31, 16, dt)
+    this.hero.position.set(x + this.railOffset, y + r.y, 0)
     this.hero.animate(r, t, dt, idle, o.cloak)
     if (surf) {
       this.sea!.update(r, this.hero, t, dt, blend)
@@ -230,7 +232,12 @@ export class View {
     p.needsUpdate = true
     const cam = this.cam,
       k = snap ? 1 : 1 - Math.exp(-dt * 7)
-    cam.position.x += (x + (idle ? -3.5 : 0) - cam.position.x) * k
+    const focusX = idle ? x - 3.5 : surf ? x : bend(d - 5.7) + r.x * 0.76 - this.railOffset * 1.8
+    cam.position.x += (focusX - cam.position.x) * k
+    if (!idle && !surf) {
+      const center = bend(d - 5.7)
+      cam.position.x = clamp(cam.position.x, center - 3.49, center + 3.49)
+    }
     cam.position.y += (y + (idle ? 2.05 : surf ? 3.65 : 2.85) + r.y * 0.45 - cam.position.y) * k
     cam.position.z = idle ? 6.1 : 5.2 + 0.046 * r.speed
     cam.fov = idle ? 53 : damp(cam.fov, o.fov + (r.speed - 10) * 0.88 * o.motion, 5, dt)

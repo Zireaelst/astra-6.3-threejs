@@ -1,5 +1,7 @@
 export const span = 48,
   region = span * 12
+export const wallSide = (index: number) =>
+  index >= 3 && index % 5 === 3 ? (index % 2 ? 1 : -1) : 0
 export const names = [
   'The Forgotten Valley',
   'The Luminous Forest',
@@ -65,6 +67,11 @@ export class Run {
   pickup = 0
   vault = 0
   slideGrace = 0
+  wall = 0
+  private wallLock = false
+  private wallGrace = 0
+  private wallTime = 0
+  private lastWall = 0
   chunks = new Map<number, Item[]>()
   constructor(
     public seed = 432,
@@ -99,7 +106,41 @@ export class Run {
     this.x = clamp(this.x + t * this.vx, -3.75, 3.75)
     if (Math.abs(this.x) >= 3.75) this.vx = 0
     this.slide = this.slideGrace > 0 && !this.y
-    if (this.buffer > 0 && this.jumps < 2 && !this.stun) {
+    const side = wallSide(Math.floor(this.d / span))
+    const touching =
+      side &&
+      this.d % span > 4 &&
+      this.d % span < 44 &&
+      this.x * side > 3.36 &&
+      c.axis * side > 0.25 &&
+      !c.slide &&
+      !this.stun
+    if (this.wall && (!touching || this.wallTime > 1.65)) {
+      this.wall = 0
+      this.wallGrace = 0.11
+    }
+    if (touching && !this.wallLock && this.y > 0.68 && this.y < 2.35) {
+      this.lastWall = this.wall = side
+      this.wallTime = 0
+      this.wallLock = true
+      this.flow += 0.06
+      this.cue('pass')
+    }
+    this.wallGrace = Math.max(0, this.wallGrace - t)
+    if (this.wall) {
+      this.wallTime += t
+      this.stride += this.speed * t
+      this.flow += t * 0.076
+      this.vy = clamp((1.5 - this.y) * 8, -2, 5) + 24 * t
+    }
+    if (this.buffer > 0 && (this.wall || this.wallGrace > 0) && !this.stun) {
+      this.vx = -this.lastWall * 13
+      this.wall = this.wallGrace = 0
+      this.vy = 8.4
+      this.jumps = 1
+      this.buffer = 0
+      this.cue('jump')
+    } else if (this.buffer > 0 && this.jumps < 2 && !this.stun) {
       this.vy = this.jumps ? 8 : 10
       this.jumps++
       this.buffer = 0
@@ -108,7 +149,7 @@ export class Run {
       this.cue('jump')
     }
     this.buffer -= t
-    this.glide = c.hold && this.vy < 0 && this.y > 0 && !c.slide
+    this.glide = !this.wall && c.hold && this.vy < 0 && this.y > 0 && !c.slide
     this.vy -= t * (c.slide ? 60 : 24)
     if (this.glide) this.vy = Math.max(this.vy, -2.3)
     this.y += this.vy * t
@@ -118,6 +159,8 @@ export class Run {
         this.flow += 0.018
         this.cue('land')
       }
+      this.wallLock = false
+      this.wall = this.wallGrace = 0
       this.vy = this.y = this.jumps = 0
       if (!this.slide) {
         const s = this.stride
@@ -147,6 +190,7 @@ export class Run {
         const wide = o.kind === 'pillar' ? 1.12 : 2.05
         if (dx >= wide + 0.55) continue
         if (
+          !this.wall &&
           dx < wide &&
           (o.kind === 'pillar' ||
             (o.kind === 'arch'

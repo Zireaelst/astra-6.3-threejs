@@ -1,4 +1,4 @@
-import { names } from './run'
+import { names, wallSide } from './run'
 import { poolCenter } from './water'
 import { guardian } from './guardians'
 import * as T from 'three'
@@ -346,6 +346,40 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
           tower(x, y - 0.4, z, 0.33, 0.58, 0.33, c[8])
           if (j % 8 === 0) tower(x, y, z, 0.19, 1.2, 0.06, c[8])
         }
+    }
+    const side = wallSide(i)
+    if (side) {
+      // Follow the same curve as the player, with a continuous bright contact rail.
+      const edge = (s: number, h: number, w = 0): P => [
+        bend(base + s) + (4.22 + w) * side,
+        height(base + s) + h,
+        -s,
+      ]
+      for (let s = 4; s < 44; s += 2) {
+        const band = (low: number, high: number, offset: number, color: C) =>
+          quad(
+            edge(s, low, offset),
+            edge(s, high, offset),
+            edge(s + 2, high, offset),
+            edge(s + 2, low, offset),
+            color,
+          )
+        band(-1, 3.25, 0, s % 4 ? c[7] : shade(c[7], 1.28))
+        band(1.25, 1.34, -0.024, gold)
+        band(2.94, 3.14, -0.036, c[8])
+        quad(edge(s, 3.25), edge(s, 3.25, 1), edge(s + 2, 3.25, 1), edge(s + 2, 3.25), c[6])
+        if (s % 4 === 0)
+          quad(
+            edge(s + 0.5, 2, -0.047),
+            edge(s + 1, 2.52, -0.047),
+            edge(s + 1.5, 2, -0.047),
+            edge(s + 1, 1.48, -0.047),
+            gold,
+          )
+      }
+      for (const s of [4, 44]) {
+        quad(edge(s, -1), edge(s, 3.25), edge(s, 3.25, 1), edge(s, -1, 1), c[6])
+      }
     }
     this.solidCount = winds.length
     const grit = random(i + 723)

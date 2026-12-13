@@ -272,6 +272,7 @@ function play(v: View) {
         y: r.y,
         x: r.x,
         slide: r.slide,
+        wall: r.wall,
         lights: r.lights,
         screen,
         surf: r instanceof Board,

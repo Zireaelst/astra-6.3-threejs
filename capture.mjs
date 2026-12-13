@@ -30,6 +30,7 @@ try {
     ['crimson-expanse', 1404],
     ['frostbound-peaks', 1818],
     ['celestial-ruins', 2425],
+    ['endless-ocean', 2946],
   ]) {
     await page.evaluate((d) => window.seek(d), d)
     await page.waitForFunction((d) => window.inspectRun().d > d + 1, d)

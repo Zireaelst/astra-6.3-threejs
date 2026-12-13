@@ -115,7 +115,7 @@ export function render(screen: Screen, r: Run) {
             `<div class="binding">${v}${button('key-' + k, label(bindings[k as Action]))}</div>`,
         )
         .join('') +
-        `<p id="guide">Select a key to rebind it. Arrows and Ctrl always work. Press Esc to pause. ${r instanceof Board ? 'Land in half turns to keep a combo.' : 'Jump twice for extra height.'}</p><p>Gamepad · Left stick to steer, A to jump, ${r instanceof Board ? 'B to drift, RT to boost' : 'B to slide, RT to sprint'} and Start to pause.</p>` +
+        `<p id="guide">Select a key to rebind it. Arrows and Ctrl always work. Press Esc to pause. ${r instanceof Board ? 'Land in half turns to keep a combo.' : 'Double jump for height. Jump toward a gold rail and keep steering to wall-run.'}</p><p>Gamepad · Left stick to steer, A to jump, ${r instanceof Board ? 'B to drift, RT to boost' : 'B to slide, RT to sprint'} and Start to pause.</p>` +
         button('resetKeys', 'Restore defaults'),
     ),
     records: panel(
@@ -179,18 +179,29 @@ export function hud(r: Run) {
       : `<div>${num(r.d)} <small>m</small></div><div><small>BOOST</small> ${Math.round(r.fuel * 100)}%<i style="--flow:${100 * r.fuel}%"></i></div><div>${r.y > 0 ? Math.round((Math.abs(r.spin) * 180) / Math.PI) + '°' : num(r.speed * 3.6) + ' <small>km/h</small>'}</div>`
     return
   }
-  const message = r.stun
-    ? 'Recovering'
-    : r.d % region < 42
+  const message = r.zen
+    ? r.d % region < 42
       ? names[Math.floor(r.d / region) % names.length]
-      : r.d < 95 && !r.zen
-        ? label(bindings.jump) + '  ·  Jump     /     ' + label(bindings.sprint) + '  ·  Vault'
-        : r.d < 152 && !r.zen
-          ? label(bindings.slide) +
-            '  ·  Slide     /     Hold ' +
-            label(bindings.jump) +
-            '  ·  Glide'
-          : ''
+      : ''
+    : r.wall
+      ? label(bindings.jump) + '  ·  Kick off'
+      : r.d > 137 && r.d < 150 && !r.zen
+        ? 'Jump toward the gold rail  →'
+        : r.stun
+          ? 'Recovering'
+          : r.d % region < 42
+            ? names[Math.floor(r.d / region) % names.length]
+            : r.d < 95 && !r.zen
+              ? label(bindings.jump) +
+                '  ·  Jump     /     ' +
+                label(bindings.sprint) +
+                '  ·  Vault'
+              : r.d < 152 && !r.zen
+                ? label(bindings.slide) +
+                  '  ·  Slide     /     Hold ' +
+                  label(bindings.jump) +
+                  '  ·  Glide'
+                : ''
   if (hint.textContent !== message) hint.textContent = message
   h.innerHTML = r.zen
     ? ''

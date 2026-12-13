@@ -116,7 +116,7 @@ export class Traveler extends T.Group {
       14,
       dt,
     )
-    this.rotation.z = damp(this.rotation.z, -r.vx * 0.023, 10, dt)
+    this.rotation.z = damp(this.rotation.z, -r.vx * 0.023 + r.wall * 0.64, 10, dt)
     for (let i = 0; i < 2; i++) {
       const a = this.arms[i],
         l = this.legs[i],
@@ -124,7 +124,7 @@ export class Traveler extends T.Group {
       l.position.y = y
       l.rotation.x = damp(
         l.rotation.x,
-        r.slide ? 1.28 : r.y ? 0.55 + sign * 0.51 : stride * sign * 0.94 + 0.22 * speed,
+        r.slide ? 1.28 : r.y && !r.wall ? 0.55 + sign * 0.51 : stride * sign * 0.94 + 0.22 * speed,
         28,
         dt,
       )

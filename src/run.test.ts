@@ -128,3 +128,21 @@ it('rotates at midnight UTC and closes the race at a reproducible finish line', 
   expect(records.daily).toBe(score)
   expect(records.best).toBe(0)
 })
+it('rides a rail, grants a short exit window and kicks away once', () => {
+  const r = new Run(432, true)
+  r.d = 3 * span + 6
+  r.x = 3.7
+  r.stream()
+  r.jump()
+  for (let i = 0; i < 65; i++) r.step(1 / 120, { ...idle, axis: 1 })
+  expect(r.wall).toBe(1)
+  expect(r.y).toBeGreaterThan(1)
+  for (let i = 0; i < 5; i++) r.step(1 / 120, idle)
+  expect(r.wall).toBe(0)
+  r.jump()
+  r.step(1 / 120, idle)
+  expect(r.vx).toBeLessThan(-10)
+  expect(r.vy).toBeGreaterThan(7)
+  for (let i = 0; i < 180; i++) r.step(1 / 120, idle)
+  expect(r.y).toBe(0)
+})
