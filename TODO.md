@@ -1,19 +1,18 @@
 # Remaining work
 
 ## Autonomous tasks
-1. Finish browser soak and recheck the quality gate. Add coverage for keyboard remapping and settings. Keep frame costs and inputs stable at biome boundaries.
-2. Make held movement feel consistent across pause, jump and landing. Improve turn anticipation, speed feedback and transition geometry when evidence warrants.
-3. Review camera interactions near the margins and at maximum jump height. Check at 4:3, 16:9 and ultrawide.
-4. If the base gate passes, begin DUNES with separate board physics. See ROADMAP.md.
+- Resume from SESSION_STATE.md. Recheck the production build, movement tests and gallery if source changes. Keep release verification separate from development-only seed and seek controls.
+- Extend compatibility coverage to Firefox and WebKit when those Playwright engines are available. Record actual renderer support and results.
+- If profiling slower devices, compare Forest canopy overdraw and Canyon geometry cost at the same resolution, seed and quality. Rerun continuous measurements before accepting a performance change.
 
 ## Bugs
-- No critical issue identified after the latest browser pass. Look for shoreline clipping at extreme bends and any scenery popping in at chunk boundaries.
-- Vite warns about the size of the JS bundle. It contains the Three.js renderer. Assess splitting only if it improves launch time.
+No confirmed critical gameplay defect remains in the tested Chromium configuration. Regression risks include camera clipping near sharply curved rails, occasional variation in generated shoreline intersections and stutter on chunk replacement. The geometry counter does not prove that every browser heap stays flat.
 
 ## Improvements
-- Broader feedback for pickups, chains and discoveries. More varied curved paths, landmarks and region-specific particles.
-- Photo Mode and additional control accessibility. Further biomes and optional challenges follow core quality.
+- Tune obstacle contrast, cliff placement and music phrasing using actual playtest feedback.
+- Evaluate controller-only launch audio. A browser can require mouse or keyboard activation. Keyboard entry is still used for key rebinding.
+- Keep packaging, test coverage and visual documentation current. Avoid adding modes without a clear gameplay purpose.
 
 ## Human intervention required
-- Nothing blocks local development. For hardware validation run npm install and npm run dev on a GPU-equipped desktop, open the printed URL, compare Medium and Low through a full biome cycle, and try a physical standard controller. Automated Chromium here uses SwiftShader and virtual input, so physical feel and hardware FPS remain unverified. This affects performance claims.
-- Publishing requires explicit owner authorization. No push has been made. This blocks remote publication only.
+- **Hardware review** — run npm install and npm run dev on a GPU-equipped desktop, open the printed URL and compare Medium and Low over a full cycle. Try both steering schemes with a physical controller. Listen for balance in headphones and speakers. Automated Chromium uses software rendering and simulated buttons. This affects hardware and comfort claims, without blocking local development.
+- **Publication** — the owner must authorize any push or upload. Inspect git status -sb, git log --oneline 9e6c81a..HEAD and the local release/afterlight.zip before deciding. This blocks remote publication only.

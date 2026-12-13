@@ -127,3 +127,15 @@ In Sand Surf, the Glass Sea reduces grip and the Eternal Storm adds a crosswind.
 Carve with A and D. Hold C to drift and build boost. Spend it with Shift. Jump with Space or ride a crest at speed, then hold C in the air to spin. Release near multiples of 180° to land in alignment. Direction changes affect rotation. The board samples height and lateral slope continuously, carrying velocity over the crests. Its physics, terrain and tracks live under src/dunes.
 
 Run node dunes.qa.mjs to test both modes, the board controls, restart, record saving and returning to the original game. CAPTURE=1 node dunes.qa.mjs refreshes these screenshots.
+
+### Browser compatibility checks
+
+Production smoke checks default to Chromium. Playwright can exercise its other engines against the same local preview.
+
+```sh
+npx playwright install firefox webkit
+ENGINE=firefox node production.mjs
+ENGINE=webkit node production.mjs
+```
+
+The test launches Journey at three viewport shapes, checks that development helpers are absent and launches Sand Surf. The WebKit test uses the Playwright build of the engine. Native browser and graphics hardware can behave differently.

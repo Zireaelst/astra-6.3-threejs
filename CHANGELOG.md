@@ -15,3 +15,9 @@
 - Added Golden Dunes, Canyon of Giants, Buried Kingdom, Moonlit Desert, the Glass Sea and the Eternal Storm.
 - Extended Journey and Zen with the Frostbound Peaks and Celestial Ruins, including an aurora, moving islands and a ringed planet.
 - Introduced PNG Photo Mode, standard gamepad controls and key reassignment. Tuned late jumps, slide timing, boost recovery and pickups.
+
+## Review candidate
+
+- Added UTC Daily Run, gold-rail wall-running with kick-off grace, the Endless Ocean, directional menu input and adjustable landing feedback.
+- Added recovery for invalid local preferences, reduced-motion defaults and a WebGL startup fallback.
+- Split the game from Three.js engine bundles. Added relative hosting, ZIP packaging, archive verification and an updated gallery.

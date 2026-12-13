@@ -1,20 +1,21 @@
 # AFTERLIGHT roadmap
 
 ## Completed
-1. Fixed-step running, steering, sprint, jump, double jump, slide, vault, dive, glide and forgiving collision recovery.
-2. Seeded chunk streaming, reusable meshes, camera-relative rendering, stylized traveler and weather. Valley, Forest, Expanse, Peaks and Celestial Ruins.
-3. Journey, Zen, adaptive audio, saved stats, unlocks, controls, Photo Mode and settings. Base gate verification recorded in NIGHT_REPORT.md.
-4. DUNES with separate ground contact and drift physics, jumps, half turns, landing chains, charge, tracks, spray and Zen Surf. Golden Dunes, Canyon of Giants, Buried Kingdom, Moonlit Desert, Glass Sea and Eternal Storm.
-5. Daily Run with fixed UTC routes and local records.
+1. **Movement and world** — fixed-step running, steering, sprint, jump, double jump, slide, vault, dive, glide, wall contact and kick-off, buffered inputs and forgiving recovery.
+2. **Presentation** — seeded rolling chunks, reusable meshes, player-relative coordinates, stylized traveler, dynamic cloth, camera, adaptive Web Audio, skies and weather. The Forgotten Valley, Luminous Forest, Crimson Expanse, Frostbound Peaks, Celestial Ruins and Endless Ocean.
+3. **Player systems** — Journey, Zen, records, discoveries, cloak unlocks, adjustable settings, remapping, controller input and PNG Photo Mode. The initial three-world gate was recorded in NIGHT_REPORT.md before beginning DUNES.
+4. **Expansion** — separate slope, contact and drift physics, natural jumps, airborne rotations, landing chains, charge, board tracks, spray and Zen Surf. Golden Dunes, Canyon of Giants, Buried Kingdom, Moonlit Desert, Glass Sea and Eternal Storm.
+5. **Challenge** — Daily Run with UTC routes, finish bonus and a separate personal best.
+6. **Engineering and delivery** — automated simulation and browser checks, long-run profiling, visual gallery, relative build paths and local static ZIP packaging.
 
 ## In progress
-6. Endless Ocean, camera accessibility and saved preference recovery.
-7. Regression passes through all modes, full-cycle software-renderer profiles, gallery and handoff.
+- Final six-region measurements, static archive checks and owner-review handoff.
 
 ## Planned
-8. Further movement and audio polish from playtest findings. Improve regional transitions, landmark variation and effect costs.
-9. Consider wall running only if the interaction supports reliable lateral recovery. Explore broader gamepad menus and replay tools after review.
+- Compare camera, keyboard and controller response with playtest feedback. Target reductions in Forest and Canyon frame times where representative hardware shows sustained drops.
+- Review long-session music repetition and the legibility of lateral obstacles against the light trails. Evaluate environmental variation from additional seeds before adding more regions.
+- Test release candidates across desktop Safari and Firefox as well as Chromium.
 
 ## Blocked
-- Real GPU profiling, physical gamepad testing and a listening pass require access to the relevant hardware. This does not block local code development.
+- Real GPU profiling, physical controller testing and listening checks require access to the relevant hardware. This leaves the 60 FPS hardware target unverified.
 - Remote publication requires explicit owner authorization.
