@@ -198,15 +198,22 @@ export class Sea extends T.Group {
     this.tracks.material.color.copy(colors[3]).multiplyScalar(0.28)
     this.tracks.update(r)
     this.pitch = damp(this.pitch, r.y ? -0.06 : Math.atan(slope(r.x, d)), 10, dt)
-    hero.rotation.set(this.pitch, r.spin - r.vx * 0.039, r.roll, 'YXZ')
-    hero.torso.rotation.y = -0.39
-    hero.torso.position.y = 0.8 - 0.13 * r.drift
+    // Apply bank and slope in world space even when the opposite foot leads.
+    hero.rotation.set(this.pitch, r.heading - r.vx * 0.039, r.roll, 'ZXY')
+    hero.torso.rotation.y = damp(
+      hero.torso.rotation.y,
+      r.switched ? -Math.PI + 0.39 : -0.39,
+      11,
+      dt,
+    )
+    const compress = 0.14 * Math.sin((r.land / 0.23) * Math.PI)
+    hero.torso.position.y = 0.8 - 0.13 * r.drift - compress
     for (let j = 0; j < 2; j++) {
       const side = j === 0 ? -1 : 1,
         l = hero.legs[j]
-      l.position.set(0.09 * side, 0.78, 0.29 * side)
-      l.rotation.x = 0.59
-      l.children[1].rotation.x = -1.15
+      l.position.set(0.09 * side, 0.78 - compress, 0.29 * side)
+      l.rotation.x = 0.59 + compress * 1.9
+      l.children[1].rotation.x = -1.15 - compress * 3.8
       hero.arms[j].rotation.z = side * (0.99 + r.drift * 0.44)
     }
     this.board.position.copy(hero.position)

@@ -26,6 +26,11 @@ export const slope = (x: number, d: number) => sand(x, d + 0.5) - sand(x, d - 0.
 export class Board extends Run {
   speed = 15
   spin = 0
+  switched = false
+  private correction = 0
+  get heading() {
+    return (this.switched ? Math.PI : 0) + this.spin + this.correction
+  }
   depleted = false
   roll = 0
   drift = 0
@@ -40,6 +45,7 @@ export class Board extends Run {
     this.chunks.clear()
   }
   override step(t: number, c: Controls, pace = 10) {
+    this.correction = damp(this.correction, 0, 15, t)
     const sector = Math.floor(this.d / region) % deserts.length
     const glide = sector === 4 && !this.zen
     const gust = sector === 5 && !this.zen ? 2.2 * Math.sin(this.d * 0.089) : 0
@@ -121,6 +127,10 @@ export class Board extends Run {
           this.cue('hit')
         }
       }
+      // Preserve world yaw on contact. Settle the residual angle over the next few frames.
+      const halfTurns = Math.round(this.spin / Math.PI)
+      if (halfTurns % 2) this.switched = !this.switched
+      this.correction += this.spin - halfTurns * Math.PI
       this.spin = 0
       this.airTime = 0
     }

@@ -43,3 +43,19 @@ it('remains on a bounded, finite surface over multiple regions', () => {
   expect(launch).toBe(true)
   expect(r.chunks.size).toBe(0)
 })
+it.each([-1, 1])('preserves rider heading into a switch landing in direction %i', (axis) => {
+  const r = new Board()
+  r.jump()
+  for (let i = 0; i < 44; i++) r.step(1 / 120, { ...c, axis, slide: true })
+  expect(r.y).toBeGreaterThan(0)
+  for (let i = 0; i < 250 && r.y > 0; i++) {
+    const before = r.heading
+    r.step(1 / 120, c)
+    expect(Math.cos(r.heading - before)).toBeGreaterThan(0.999)
+  }
+  expect(r.switched).toBe(true)
+  expect(r.spin).toBe(0)
+  expect(r.tricks).toBe(1)
+  for (let i = 0; i < 70; i++) r.step(1 / 120, c)
+  expect(r.heading).toBeCloseTo(Math.PI, 3)
+})
