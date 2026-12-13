@@ -128,9 +128,13 @@ class Bank extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
       let attr = this.geometry.getAttribute(key) as T.BufferAttribute
       if (!attr) {
         attr = new T.BufferAttribute(new Float32Array(90000), 3)
+        attr.setUsage(T.DynamicDrawUsage)
         this.geometry.setAttribute(key, attr)
       }
       attr.array.set(data)
+      // A reused bank may be much larger than the visible chunk.
+      attr.clearUpdateRanges()
+      attr.addUpdateRange(0, data.length)
       attr.needsUpdate = true
     }
     this.geometry.setDrawRange(0, points.length / 3)

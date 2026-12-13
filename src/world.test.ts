@@ -15,6 +15,8 @@ it('has complete palettes and finite geometry for every landscape and rollover',
     for (const attr of Object.values(g.attributes)) {
       expect(attr.count).toBeGreaterThanOrEqual(g.drawRange.count)
       expect(attr.array.every(Number.isFinite)).toBe(true)
+      if ('updateRanges' in attr)
+        expect(attr.updateRanges).toEqual([{ start: 0, count: g.drawRange.count * attr.itemSize }])
     }
   }
   land.geometry.dispose()

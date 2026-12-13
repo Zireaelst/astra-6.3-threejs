@@ -25,6 +25,8 @@ export class View {
   cam = new T.PerspectiveCamera(57, 1, 0.055, 530)
   renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   sea?: Sea
+  private detail = -1
+  private bank = 0
   railOffset = 0
   hero = new Traveler()
   sky = sky()
@@ -80,7 +82,10 @@ export class View {
     this.renderer.setSize(innerWidth, innerHeight)
     this.cam.aspect = innerWidth / innerHeight
     this.cam.updateProjectionMatrix()
-    this.land.forEach((l) => (l.index = -100))
+    if (q !== this.detail) {
+      this.detail = q
+      this.land.forEach((l) => (l.index = -100))
+    }
   }
   draw(r: Run, dt: number, idle: boolean, o: Options, snap = false) {
     const d = r.d,
@@ -177,7 +182,8 @@ export class View {
       cam.position.y - (idle ? 0.58 : surf ? 3.86 : 2.37) + r.land * o.motion * o.landing,
       -10,
     )
-    cam.rotateZ(-r.vx * 0.005 * o.motion)
+    this.bank = snap ? r.vx : damp(this.bank, r.vx, 12, dt)
+    cam.rotateZ(-this.bank * 0.005 * o.motion)
     this.sky.position.copy(cam.position)
     this.renderer.render(this.scene, cam)
   }

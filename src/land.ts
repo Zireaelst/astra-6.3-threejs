@@ -421,9 +421,13 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
           new Float32Array(Math.ceil((data.length / size) * 1.25) * size),
           size,
         )
+        attr.setUsage(T.DynamicDrawUsage)
         this.geometry.setAttribute(key, attr)
       }
       attr.array.set(data)
+      // A reused bank may be much larger than the visible chunk.
+      attr.clearUpdateRanges()
+      attr.addUpdateRange(0, data.length)
       attr.needsUpdate = true
     }
     this.geometry.setDrawRange(0, winds.length)
