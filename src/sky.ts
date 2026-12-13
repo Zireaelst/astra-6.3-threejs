@@ -33,10 +33,34 @@ export const palettes = [
     '#40192e',
     '#ffb32e',
   ],
+  [
+    '#0d244c',
+    '#4474b0',
+    '#bfeffc',
+    '#accef0',
+    '#d7efff',
+    '#a4c7ea',
+    '#487ab2',
+    '#222d59',
+    '#69fff1',
+  ],
+  [
+    '#0e0833',
+    '#2c195f',
+    '#e29aea',
+    '#8270c9',
+    '#8d7bbc',
+    '#584582',
+    '#392260',
+    '#211535',
+    '#f9bfff',
+  ],
 ].map((p) => p.map((c) => new T.Color(c)))
 export const colors = palettes[0].map((c) => c.clone())
 export const time = { value: 0 },
   forest = { value: 0 }
+export const ice = { value: 0 },
+  cosmos = { value: 0 }
 export const duneSky = { value: 0 }
 export function sky() {
   const mesh = new T.Mesh(
@@ -44,10 +68,17 @@ export function sky() {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { col: { value: colors }, clock: time, night: forest, descent: duneSky },
+      uniforms: {
+        col: { value: colors },
+        clock: time,
+        night: forest,
+        descent: duneSky,
+        ice,
+        cosmos,
+      },
       vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `
- varying vec3 v;uniform vec3 col[9];uniform float clock,night,descent;
+ varying vec3 v;uniform vec3 col[9];uniform float clock,night,descent,ice,cosmos;
  float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  float fb(vec2 p){return noise(p)*.54+noise(p*2.2)*.25+noise(p*5.)*.13+noise(p*13.)*.08;}
@@ -56,12 +87,28 @@ export function sky() {
  p.y+=descent*.11;float h=d.y+descent*.11;
  vec3 c=mix(col[2],col[1],smoothstep(.01,.33,h));c=mix(c,col[0],smoothstep(.22,.76,h));
  float r=length(p-vec2(.32,.21));
- vec3 sun=mix(vec3(1.,.73,.26),vec3(.28,.98,1.),night);
+ if(ice>.001){
+ float curtain=.16+.066*sin(p.x*6.+clock*.18)+.038*cos(p.x*12.-clock*.24);
+ float rays=.43+.57*noise(vec2(103.*p.x,clock*.33));
+ c+=ice*vec3(.07,.64,.43)*rays*exp(-abs(p.y-curtain)*13.);
+ }
+ vec3 sun=mix(vec3(1.,.73,.26),vec3(.28,.98,1.),max(ice,night));
  c+=sun*(.31*exp(-4.*r)+.65*exp(-14.*r));
  c=mix(c,sun*1.65+.36,1.-smoothstep(.103,.105,r));
+ if(cosmos>.0){
+ vec3 space=mix(vec3(.37,.16,.68),vec3(.018,.007,.065),smoothstep(-.17,.36,p.y));
+ vec2 q=p-vec2(.24,.205);
+ float R=length(q);
+ vec3 body=mix(vec3(.16,.045,.34),vec3(1.,.47,.64),smoothstep(-.15,.21,q.x+q.y*.64+.023*sin(q.y*132.+q.x*20.)));
+ space+=vec3(.36,.21,.61)*exp(-abs(R-.177)*33.);
+ space=mix(space,body,1.-smoothstep(.171,.174,R));
+ float ring=length(vec2(q.x,(q.y-.24*q.x)*5.));
+ if((R>.173||q.y<q.x*.24)&&ring>.222&&ring<.331)space+=vec3(1.,.65,.41)*(.5+.24*sin(159.*ring));
+ c=mix(c,space,cosmos);
+ }
  float cloud=fb(p*vec2(3.,23.)+vec2(clock*.012,4.));
  c=mix(c,col[2]*1.2,smoothstep(.57,.77,cloud)*.43);
- vec2 star=p*142.;c+=step(.993,hash(floor(star)))*(1.-smoothstep(.0,.19,length(fract(star)-.5)))*(.35+night);
+ vec2 star=p*142.;c+=step(.993-.043*cosmos,hash(floor(star)))*(1.-smoothstep(.0,.19,length(fract(star)-.5)))*(.35+night+cosmos*1.3);
  for(int i=0;i<4;i++){
  float k=float(i);
  float x=p.x*4.+k*13.;

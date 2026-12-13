@@ -1,3 +1,4 @@
+import { names } from './run'
 import { Board } from './dunes/board'
 import { standard } from './input'
 import { mix } from './sound'
@@ -55,7 +56,7 @@ export class Progress {
       }
       return
     }
-    records.worlds = Math.max(records.worlds, Math.min(3, 1 + Math.floor(r.d / region)))
+    records.worlds = Math.max(records.worlds, Math.min(names.length, 1 + Math.floor(r.d / region)))
     if (!r.zen) {
       records.best = Math.max(records.best, r.d)
       records.flow = Math.max(records.flow, r.flow)

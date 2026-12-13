@@ -1,3 +1,4 @@
+import { names } from './run'
 import { poolCenter } from './water'
 import { guardian } from './guardians'
 import * as T from 'three'
@@ -17,9 +18,9 @@ mat.onBeforeCompile = (s) => {
     s.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
- vec3 wp=(modelMatrix*vec4(position,1.)).xyz;
+ if(wind<0.) transformed.y+=.64*sin(clock*.66+wind);else{
  transformed.x+=wind*(.42*sin(position.x*.73+position.z*.4+clock*2.)+.25*sin(position.z+clock*3.));
- transformed.y+=abs(wind)*.14*cos(clock*3.+position.x);`,
+ transformed.y+=abs(wind)*.14*cos(clock*3.+position.x);}`,
     )
 }
 export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
@@ -35,14 +36,17 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
     this.seed = seed
     const base = i * span,
       r = random(seed + Math.imul(373837, i)),
-      biome = Math.max(0, Math.floor(base / region)) % 3
+      biome = Math.max(0, Math.floor(base / region)) % names.length
     const c = palettes[biome],
       forest = biome === 1,
-      desert = biome === 2
+      desert = biome === 2,
+      ice = biome === 3,
+      cosmos = biome === 4
     const pos: number[] = [],
       col: number[] = [],
       winds: number[] = []
-    function point(a: P, color: C, w = 0) {
+    let levitate = 0
+    function point(a: P, color: C, w = levitate) {
       pos.push(...a)
       col.push(color.r, color.g, color.b)
       winds.push(w)
@@ -98,12 +102,22 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
         const blend = clamp((1.3 - dist) * 3) * clamp(f)
         y += (pool.y + (dist - 0.65) * 2.5 - y) * blend
       }
+      if (cosmos && f > 0)
+        y -=
+          clamp(f / 6) *
+          clamp(
+            Math.min(
+              base + s - Math.floor(base / region) * region,
+              (Math.floor(base / region) + 1) * region - base - s,
+            ) / 60,
+          ) *
+          36
       return [x, y, -s]
     }
     function tint(s: number, j: number) {
       const f = clamp(((Math.max(0, base + s) % region) - region + 130) / 130)
-      const b = Math.floor(Math.max(0, base + s) / region) % 3
-      return palettes[b][j].clone().lerp(palettes[(b + 1) % 3][j], f * f * (3 - 2 * f))
+      const b = Math.floor(Math.max(0, base + s) / region) % names.length
+      return palettes[b][j].clone().lerp(palettes[(b + 1) % names.length][j], f * f * (3 - 2 * f))
     }
     const cols = [
       -85, -54, -38, -27, -20, -14, -10, -8, -6, -5, -4, -2, 0, 2, 4, 5, 6, 8, 10, 14, 20, 27, 38,
@@ -142,6 +156,20 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
         5,
         w * (r() - 0.5),
       )
+      if (ice && j % 3 === 0) {
+        const size = 0.48 + 2 * r()
+        tower(
+          x,
+          y - 0.7,
+          z,
+          0.55 * size,
+          size * 2.5,
+          0.035,
+          r() < 0.5 ? c[8] : c[5],
+          5,
+          size * (r() - 0.5),
+        )
+      }
       if (forest && j % 2) {
         const f = 0.42 + r() * 1.5
         tower(x, y, z, 0.12 * f, f, 0.07 * f, c[8], 5)
@@ -178,7 +206,7 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
         [x - w * 0.21, y + h * 0.59, front],
         gold,
       )
-      if (!forest && !desert) {
+      if (biome === 0) {
         for (let j = 0; j < 12; j++) {
           const p = (k: number, b: number): P => [
             x + k * w * 0.25,
@@ -196,11 +224,54 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
       }
     }
     const economical = detail < 2000
-    for (let j = 0; j < (forest ? 29 : 5); j++) {
+    for (let j = 0; j < (forest ? 29 : ice ? 14 : cosmos ? 9 : 5); j++) {
       const [x, y, z] = ground((j % 2 ? 1 : -1) * (13 + r() * 41), r() * 48),
         h = 10 + 24 * r(),
         w = 1 + 3 * r()
-      if (forest) {
+      if (ice) {
+        const w1 = w * (2 + r()),
+          tilt = w * (r() - 0.5) * 2.5
+        tower(x, y - 9, z, w1, h + 7, w, c[6], 6, tilt)
+        tower(x + tilt, y + h - 2, z, w, h * (0.2 + r() * 0.31), 0.01, c[4], 6, -w * 0.35)
+        tower(x + tilt * 0.6, y + h * 0.51, z, w * 0.51, h * 0.51, 0.01, c[5], 5, w * 1.63)
+      } else if (cosmos) {
+        const lev = 22 * r() - 7
+        levitate = -1 - j * 0.9
+        tower(x, lev - 10, z, 0.08, 10, w * 1.82, c[7], 6)
+        tower(x, lev, z, w * 1.87, 0.36, w * 1.87, c[8], 6)
+        if (j % 3 === 1) {
+          for (const sign of [-1, 1]) {
+            tower(x + sign * w, lev, z, w * 0.35, h * 0.3, w * 0.27, c[7], 5)
+            tower(x + sign * w, lev + h * 0.21, z, w * 0.36, 0.34, w * 0.36, c[8], 5)
+          }
+          for (let k = -3; k <= 3; k++)
+            tower(
+              x + (w * k) / 3,
+              lev + h * 0.29 + 0.7 - 0.09 * k * k,
+              z,
+              w * 0.31,
+              1.13,
+              w * 0.31,
+              c[6],
+              4,
+            )
+        } else if (j % 3 === 2) {
+          tower(x, lev, z, w * 1.65, h * 0.28, w * 0.76, c[7], 5)
+          tower(x, lev + h * 0.28, z, w * 0.81, 1, 0.05, c[8], 5)
+        } else {
+          tower(x, lev, z, w * 1.1, 0.22, w * 1.1, c[5], 6)
+          tower(x, lev + 0.7, z, 0.04, w, w * 0.66, c[8], 5)
+          tower(x, lev + w + 0.7, z, w * 0.66, w, 0.04, c[8], 5)
+        }
+        for (let k = 0; k < 5; k++) {
+          const u = x + r() * 7,
+            v = lev + 7 * r(),
+            w1 = 0.16 + r() * 0.66
+          tower(u, v, z, 0.01, w1, w1 * 0.62, c[8], 4)
+          tower(u, v + w1, z, w1 * 0.62, w1, 0.01, c[8], 4)
+        }
+        levitate = 0
+      } else if (forest) {
         if (economical && j >= 17) continue
         tower(x, y - 10, z, w, h + 8, w * 0.41, c[7], 7, 2)
         for (const side of [-1, 1]) {
@@ -234,13 +305,27 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
     for (const side of [-1, 1]) {
       const [x, y, z] = ground(side * (gate ? 6.9 : 8 + r() * 6), s)
       if (gate || i === 0 || (!desert && r() < 0.55))
-        monument(x, gate ? height(base + s) : y, z, gate ? 11 : 7 + r() * 12, gate ? 2 : 1.7)
+        monument(
+          x,
+          gate || cosmos ? height(base + s) : y,
+          z,
+          gate ? 11 : 7 + r() * 12,
+          gate ? 2 : 1.7,
+        )
     }
     if (gate) {
       const x = bend(base + s),
         y = height(base + s)
       for (let j = -9; j <= 9; j++) tower(x + j, y + 8 - 0.036 * j * j, -s, 0.82, 1.75, 0.82, c[7])
       tower(x, y + 6.45, -s, 0.08, 1.45, 1, gold)
+    }
+    if (cosmos) {
+      for (let j = 0; j < 48; j += 2)
+        for (const side of [-1, 1]) {
+          const [x, y, z] = ground(side * 4, j)
+          tower(x, y - 0.4, z, 0.33, 0.58, 0.33, c[8])
+          if (j % 8 === 0) tower(x, y, z, 0.19, 1.2, 0.06, c[8])
+        }
     }
     this.solidCount = winds.length
     const grit = random(i + 723)
@@ -258,7 +343,7 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
     }
 
     const grass = random(i + 643)
-    for (let j = 0; j < detail * (desert ? 0.16 : 1); j++) {
+    for (let j = 0; j < detail * (ice || cosmos ? 0 : desert ? 0.16 : 1); j++) {
       const s = grass() * span,
         a = (3.75 + 16 * grass() ** 2) * (grass() < 0.5 ? -1 : 1)
       const [x, y, z] = ground(a, s),

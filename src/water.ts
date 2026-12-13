@@ -1,3 +1,4 @@
+import { names } from './run'
 import * as T from 'three'
 import { time } from './sky'
 import { bend, height, region, span } from './run'
@@ -36,7 +37,7 @@ export class Pools extends T.Group {
     const n = Math.floor(d / span)
     this.water.forEach((m, i) => {
       const a = poolCenter(n + i)
-      m.visible = Math.floor(a.d / region) % 3 === 1
+      m.visible = Math.floor(a.d / region) % names.length === 1
       if (m.visible) m.position.set(a.x, a.y, d - a.d)
     })
   }

@@ -1,6 +1,12 @@
 export const span = 48,
   region = span * 12
-export const names = ['The Forgotten Valley', 'The Luminous Forest', 'The Crimson Expanse']
+export const names = [
+  'The Forgotten Valley',
+  'The Luminous Forest',
+  'The Crimson Expanse',
+  'The Frostbound Peaks',
+  'The Celestial Ruins',
+]
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x))
 export const damp = (x: number, y: number, k: number, dt: number) =>
   x + (y - x) * (1 - Math.exp(-k * dt))

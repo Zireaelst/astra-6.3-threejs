@@ -74,9 +74,9 @@ export function render(screen: Screen, r: Run) {
       Object.entries({
         left: 'Move left',
         right: 'Move right',
-        jump: 'Jump / hold to glide',
-        sprint: 'Sprint & vault',
-        slide: 'Slide / dive',
+        jump: r instanceof Board ? 'Board jump' : 'Jump / hold to glide',
+        sprint: r instanceof Board ? 'Boost' : 'Sprint & vault',
+        slide: r instanceof Board ? 'Drift / spin' : 'Slide / dive',
         hide: 'Toggle HUD',
       })
         .map(
@@ -84,7 +84,7 @@ export function render(screen: Screen, r: Run) {
             `<div class="binding">${v}${button('key-' + k, label(bindings[k as Action]))}</div>`,
         )
         .join('') +
-        `<p id="guide">Select a key to rebind it. Arrows and Ctrl always work. Press Esc to pause. Jump twice for extra height.</p><p>Gamepad · Left stick to steer, A to jump, B to slide, RT to sprint and Start to pause.</p>` +
+        `<p id="guide">Select a key to rebind it. Arrows and Ctrl always work. Press Esc to pause. ${r instanceof Board ? 'Land in half turns to keep a combo.' : 'Jump twice for extra height.'}</p><p>Gamepad · Left stick to steer, A to jump, ${r instanceof Board ? 'B to drift, RT to boost' : 'B to slide, RT to sprint'} and Start to pause.</p>` +
         button('resetKeys', 'Restore defaults'),
     ),
     records: panel(
@@ -150,7 +150,7 @@ export function hud(r: Run) {
   const message = r.stun
     ? 'Recovering'
     : r.d % region < 42
-      ? names[Math.floor(r.d / region) % 3]
+      ? names[Math.floor(r.d / region) % names.length]
       : r.d < 95 && !r.zen
         ? label(bindings.jump) + '  ·  Jump     /     ' + label(bindings.sprint) + '  ·  Vault'
         : r.d < 152 && !r.zen

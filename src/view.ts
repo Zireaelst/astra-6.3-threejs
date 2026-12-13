@@ -1,3 +1,5 @@
+import { ice, cosmos } from './sky'
+import { names } from './run'
 import { duneSky } from './sky'
 import { Board, sand, slope } from './dunes/board'
 import { Sea } from './dunes/sea'
@@ -119,13 +121,17 @@ export class View {
   draw(r: Run, dt: number, idle: boolean, o: Options, snap = false) {
     const d = r.d,
       t = (time.value += dt),
-      b = Math.floor(d / region) % 3,
+      b = Math.floor(d / region) % names.length,
       f = clamp(((d % region) - region + 130) / 130),
       blend = f * f * (3 - 2 * f)
-    colors.forEach((c, i) => c.copy(palettes[b][i]).lerp(palettes[(b + 1) % 3][i], blend))
+    colors.forEach((c, i) =>
+      c.copy(palettes[b][i]).lerp(palettes[(b + 1) % names.length][i], blend),
+    )
     forest.value = b === 0 ? blend : b === 1 ? 1 - blend : 0
     const surf = r instanceof Board
     duneSky.value = +surf
+    ice.value = surf ? 0 : b === 3 ? 1 - blend : b === 2 ? blend : 0
+    cosmos.value = surf ? 0 : b === 4 ? 1 - blend : b === 3 ? blend : 0
     if (surf && !this.sea) {
       this.sea = new Sea()
       this.scene.add(this.sea, this.sea.board)
@@ -199,7 +205,8 @@ export class View {
       p.setXYZ(
         j,
         Math.sin(j * 52.2) * 17 + Math.cos(t + j) + dust * 3 * Math.sin(t * 2 + j),
-        0.6 + Math.sin(j * 157 + t * (0.37 + 0.22 * forest.value)) * 5 + 4,
+        (1 - ice.value) * (0.6 + Math.sin(j * 157 + t * (0.37 + 0.22 * forest.value)) * 5 + 4) +
+          ice.value * (((j * 7.36 + 100000 - t * 2.2) % 13) - 2),
         6 - ((j * 7.31 + 1000000 - d - t * (0.6 + r.flow)) % 42),
       )
     p.needsUpdate = true
