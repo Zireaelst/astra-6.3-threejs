@@ -8,3 +8,10 @@
 - Improved rendering cost through geometry pooling, shared meshes, depth rejection and detail culling.
 - Fixed obstacle rendering, landscape seams, pool placement and stale scenery after restart.
 - Added Vitest and Playwright coverage, benchmark scripts and five in-game captures.
+
+## Expansion and further worlds
+
+- Opened AFTERLIGHT: DUNES with separate slope physics, charge and drift, airborne rotations, landing combos, board tracks and Zen Surf.
+- Added Golden Dunes, Canyon of Giants, Buried Kingdom, Moonlit Desert, the Glass Sea and the Eternal Storm.
+- Extended Journey and Zen with the Frostbound Peaks and Celestial Ruins, including an aurora, moving islands and a ringed planet.
+- Introduced PNG Photo Mode, standard gamepad controls and key reassignment. Tuned late jumps, slide timing, boost recovery and pickups.

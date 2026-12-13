@@ -1,5 +1,8 @@
+import { createServer } from 'vite'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
+const server = await createServer({ server: { hmr: false, port: 5194 }, logLevel: 'error' })
+await server.listen()
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } })
@@ -19,14 +22,18 @@ try {
       return connect.call(this, node, ...args)
     }
   })
-  await page.goto('http://localhost:5173/?qa&seed=432')
-  await page.locator('[data-id=zen]').click()
+  await page.goto(server.resolvedUrls.local[0] + '?qa&seed=432')
+  if (process.env.SURF) {
+    await page.locator('[data-id=dunes]').click()
+    await page.locator('[data-id=surfZen]').click()
+  } else await page.locator('[data-id=zen]').click()
   const state = await page.evaluate(async () => {
     const a = window.probe,
       samples = new Float32Array(1024)
     let peak = 0
+    const start = performance.now()
     const regions = []
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 6; i++) {
       const d0 = window.inspectRun().d,
         t0 = performance.now()
       let f = 0,
@@ -34,6 +41,7 @@ try {
       const times = []
       while (window.inspectRun().d < d0 + 576) {
         await new Promise(requestAnimationFrame)
+        if (performance.now() - start > 280000) throw Error('Simulation stalled')
         f++
         a.getFloatTimeDomainData(samples)
         for (const n of samples) peak = Math.max(peak, Math.abs(n))
@@ -58,4 +66,5 @@ try {
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()
+  await server.close()
 }

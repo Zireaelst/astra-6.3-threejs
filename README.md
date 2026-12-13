@@ -69,7 +69,7 @@ Quality controls grass density and internal resolution. Try Low on integrated gr
 
 ## Status
 
-Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](ROADMAP.md) for validation and remaining work. The first two DUNES regions are playable.
+Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](ROADMAP.md) for validation and remaining work. All six DUNES regions are playable.
 
 ## Verification tools
 
@@ -77,7 +77,7 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | --- | --- |
 | npm run qa | Exercise the running dev build, including menu input, a saved binding, movement and distant chunk seeks |
 | node bench.mjs | Sample a short Zen run at 960 × 540. Set LOW=1 for the lower preset |
-| node soak.mjs | Run through four regions at Zen pace 19 and sample audio peaks, frame times and geometry counts |
+| node soak.mjs | Run six continuous passages at Zen pace 19 and sample audio peaks, frame times and geometry counts. Set SURF=1 to test Zen Surf |
 | node production.mjs | Check the built game at three aspect ratios with npm run preview active on port 4173 |
 | DRAFT=1 node capture.mjs | Save a small review set under .qa. Omit DRAFT to replace the full-resolution gallery |
 
@@ -87,11 +87,19 @@ Keep the server running without source edits during measurements. The browser ha
 
 ![Carving into the sunset](docs/screenshots/dunes-sunset.png)
 
-Select **Dunes** from the live menu. Choose **Sand surf** for score and combos or **Zen surf** for relaxed riding. Both travel from the Golden Dunes to the Canyon of Giants. Surf records are separate from Journey scores.
+Select **Dunes** from the live menu. Choose **Sand surf** for score and combos or **Zen surf** for relaxed riding. Both traverse six regions on a continuous loop. Surf records are separate from Journey scores.
 
 | Golden Dunes | Canyon of Giants |
 | --- | --- |
 | ![Board HUD](docs/screenshots/dunes-gameplay.png) | ![Canyon descent](docs/screenshots/dunes-canyon.png) |
+
+| Buried Kingdom | Moonlit Desert |
+| --- | --- |
+| ![The submerged city](docs/screenshots/dunes-kingdom.png) | ![Moonlit crests](docs/screenshots/dunes-moonlit.png) |
+| **The Glass Sea** | **The Eternal Storm** |
+| ![Spires above turquoise dunes](docs/screenshots/dunes-glass.png) | ![Dust columns](docs/screenshots/dunes-storm.png) |
+
+In Sand Surf, the Glass Sea reduces grip and the Eternal Storm adds a crosswind. Zen Surf suppresses these handling changes.
 
 Carve with A and D. Hold C to drift and build boost. Spend it with Shift. Jump with Space or ride a crest at speed, then hold C in the air to spin. Release near multiples of 180° to land in alignment. Direction changes affect rotation. The board samples height and lateral slope continuously, carrying velocity over the crests. Its physics, terrain and tracks live under src/dunes.
 
