@@ -1,3 +1,4 @@
+import { Trail } from './trail'
 import * as T from 'three'
 import type { Run } from './run'
 export function falloff() {
@@ -15,7 +16,7 @@ export function falloff() {
 export const soft = falloff()
 // Store samples in world coordinates so a lane change leaves a curved ribbon.
 export class Wake extends T.Group {
-  private samples: { x: number; y: number; d: number }[] = []
+  private trail = new Trail(25, 0.135)
   private lines = [-1, 1].map((side) => {
     const geometry = new T.PlaneGeometry(1, 1, 1, 24)
     const m = new T.Mesh(
@@ -35,27 +36,23 @@ export class Wake extends T.Group {
   update(r: Run, x: number, y: number) {
     this.visible = r.flow > 0.34
     if (!this.visible) {
-      this.samples.length = 0
+      this.trail.count = 0
       return
     }
-    if (!this.samples.length || this.samples[0].d > r.d || r.d - this.samples[0].d > 3)
-      this.samples = Array(25).fill({ x, y, d: r.d })
-    if (r.d - this.samples[0].d > 0.095) {
-      this.samples.unshift({ x, y, d: r.d })
-      this.samples.pop()
-    }
+    this.trail.update(r.d, x, y)
     for (const { side, m } of this.lines) {
       const p = m.geometry.attributes.position
       m.material.opacity = (r.flow - 0.34) * 0.9
-      for (let i = 0; i < 25; i++) {
-        const a = this.samples[i],
+      m.geometry.setDrawRange(0, 6 * (this.trail.count - 1))
+      for (let i = 0; i < this.trail.count; i++) {
+        const a = this.trail.points[i],
           z = r.d - a.d,
           f = i / 24
         for (let j = 0; j < 2; j++)
           p.setXYZ(
             i * 2 + j,
             a.x + side * (0.48 + 0.27 * f) + 0.15 * j * (1 - f),
-            a.y + 0.84 + 0.17 * Math.sin(z * 2) - f * 0.36,
+            a.value + 0.84 + 0.17 * Math.sin(z * 2) - f * 0.36,
             z + 0.55,
           )
       }

@@ -1,8 +1,9 @@
+import { Trail } from '../trail'
 import * as T from 'three'
 import { Board, drop, sand } from './board'
 // Cache the last contact points in route space. A transparent break marks each jump.
 export class Tracks extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
-  private samples: { x: number; d: number; width: number }[] = []
+  private trail = new Trail(40, 0.2)
   constructor() {
     super(
       new T.PlaneGeometry(1, 1, 1, 39),
@@ -19,20 +20,16 @@ export class Tracks extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
     this.frustumCulled = false
   }
   update(r: Board) {
-    const prev = this.samples[0]
-    if (prev && (r.d - prev.d > 4 || prev.d > r.d)) this.samples.length = 0
-    if (!this.samples.length || r.d - prev.d > 0.16) {
-      this.samples.unshift({ x: r.x, d: r.d, width: r.y > 0.05 ? 0 : 0.22 + r.drift * 0.16 })
-      if (this.samples.length > 40) this.samples.pop()
-    }
+    this.trail.update(r.d, r.x, r.y > 0.05 ? 0 : 0.22 + r.drift * 0.16)
     const p = this.geometry.attributes.position
-    this.samples.forEach(({ x, d, width }, i) => {
+    for (let i = 0; i < this.trail.count; i++) {
+      const { x, d, value: width } = this.trail.points[i]
       for (let j = 0; j < 2; j++) {
         const u = x + (j ? 1 : -1) * width * (1 - i / 40)
         p.setXYZ(i * 2 + j, u, sand(u, d) + drop * (r.d - d) + 0.048, r.d - d)
       }
-    })
+    }
     p.needsUpdate = true
-    this.geometry.setDrawRange(0, 6 * (this.samples.length - 1))
+    this.geometry.setDrawRange(0, 6 * (this.trail.count - 1))
   }
 }
