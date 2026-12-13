@@ -45,7 +45,7 @@ export function render(screen: Screen, r: Run) {
  <footer><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate　 <kbd>Enter</kbd> Select</span><aside><button aria-label="Toggle sound" data-id="mute">${icon(o.mute ? 'mute' : 'sound')}</button><button aria-label="Fullscreen" data-id="full">${icon('full')}</button></aside></footer>`,
     dunes: panel(
       'DUNES',
-      `<p>Ride the Golden Dunes into the Canyon of Giants. Carve to charge your boost and launch from the crests.</p>` +
+      `<p>Ride through six deserts, from Golden Dunes to the Eternal Storm. Carve to charge your boost and launch from the crests.</p>` +
         row('Carve', '← / →') +
         row('Jump', label(bindings.jump)) +
         row('Drift or spin in air', label(bindings.slide)) +
@@ -142,7 +142,7 @@ export function hud(r: Run) {
       r.flash > 0 && !r.zen
         ? r.feedback
         : r.d % region < 65
-          ? deserts[Math.floor(r.d / region) % 2]
+          ? deserts[Math.floor(r.d / region) % deserts.length]
           : ''
     h.innerHTML = r.zen
       ? ''

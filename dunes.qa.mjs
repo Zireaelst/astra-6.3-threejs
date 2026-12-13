@@ -34,6 +34,10 @@ try {
   for (const [d, id] of [
     [120, 'dunes-sunset'],
     [705, 'dunes-canyon'],
+    [1200, 'dunes-kingdom'],
+    [1810, 'dunes-moonlit'],
+    [2420, 'dunes-glass'],
+    [2950, 'dunes-storm'],
   ]) {
     await page.evaluate((d) => window.seek(d), d)
     await page.waitForFunction((d) => window.inspectRun().d > d + 18, d)

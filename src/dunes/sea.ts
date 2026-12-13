@@ -1,8 +1,9 @@
+import { gradient, sector, skies, landmark } from './art'
 import { Tracks } from './tracks'
 import { soft } from '../effects'
 import * as T from 'three'
-import { damp, region, span, random, clamp } from '../run'
-import { colors, forest, palettes } from '../sky'
+import { damp, span, random, clamp } from '../run'
+import { colors, forest, storm } from '../sky'
 import { guardian } from '../guardians'
 import { Board, drop, sand, slope } from './board'
 import type { Traveler } from '../traveler'
@@ -23,7 +24,9 @@ class Bank extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
     this.index = index
     this.seed = seed
     const base = index * span,
-      canyon = base >= 0 && Math.floor(base / region) % 2 === 1,
+      sectorId = sector(base),
+      canyon = sectorId === 1,
+      ramp = gradient(base),
       r = random(seed ^ Math.imul(index, 378377))
     const points: number[] = [],
       rgb: number[] = []
@@ -63,14 +66,15 @@ class Bank extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
           c = sample(z, base + s + 1, s + 1),
           e = sample(x, base + s + 1, s + 1)
         const light = ((a[1] - b[1]) / (z - x)) * 0.82 + (e[1] - a[1]) * 0.75 + 0.36
-        const tint = hot
+        const [dark, mid, sun] = ramp[s]
+        const tint = mid
           .clone()
-          .lerp(gold, clamp(light * 1.5))
-          .lerp(cool, clamp(0.28 - light) * 0.88)
+          .lerp(sun, clamp(light * 1.5))
+          .lerp(dark, clamp(0.28 - light) * 0.88)
         const ripple = Math.sin(0.092 * (base + s) + x * 0.21)
         tint.multiplyScalar(0.95 + 0.012 * r() + 0.035 * ripple)
-        if (Math.sin(0.083 * (base + s) + 0.41 * x) > 0.974) tint.lerp(gold, 0.11)
-        if (canyon) tint.lerp(cool, 0.29 * clamp(Math.min(s, span - s) / 6))
+        if (Math.sin(0.083 * (base + s) + 0.41 * x) > 0.974) tint.lerp(sun, 0.11)
+        if (sectorId === 4) tint.lerp(sun, 0.1 * Math.sin(0.3 * x + base + s) ** 16)
         quad(a, b, c, e, tint)
       }
     const cliff = (x: number, y: number, s: number, w: number, h: number, color: T.Color) => {
@@ -85,18 +89,20 @@ class Bank extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
         tri(p(j, 1), p(j + 1, 1), [x + w * 0.28, y + h, -s], hot)
       }
     }
-    for (const side of [-1, 1]) {
-      for (let j = 0; j < (canyon ? 12 : 4); j++) {
-        const w = canyon ? 5 + r() * 10 : 1 + r() * 2
-        const x = side * (15 + w + r() * (canyon ? 20 : 54)),
-          s = r() * span
-        const y = sand(x, base + s) - drop * s - 7,
-          h = canyon ? 22 + r() * 39 : 8 + r() * 18
-        cliff(x, y, s, w, h, stone)
-        cliff(x + w * 0.28, y + h - 1.1, s, w * 0.78, 0.62, canyon ? cool : gold)
+    if (sectorId < 2)
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < (canyon ? 12 : 4); j++) {
+          const w = canyon ? 5 + r() * 10 : 1 + r() * 2
+          const x = side * (15 + w + r() * (canyon ? 20 : 54)),
+            s = r() * span
+          const y = sand(x, base + s) - drop * s - 7,
+            h = canyon ? 22 + r() * 39 : 8 + r() * 18
+          cliff(x, y, s, w, h, stone)
+          cliff(x + w * 0.28, y + h - 1.1, s, w * 0.78, 0.62, canyon ? cool : gold)
+        }
       }
-    }
-    if (canyon) {
+    if (sectorId >= 2) landmark(sectorId, index, r, quad)
+    else if (canyon) {
       const x = (index % 2 ? 1 : -1) * 24
       guardian(x, -3, -25, 6.2, quad)
     } else {
@@ -175,14 +181,19 @@ export class Sea extends T.Group {
   update(r: Board, hero: Traveler, t: number, dt: number, blend: number) {
     const d = r.d,
       i = Math.floor(d / span)
-    const canyon = Math.floor(d / region) % 2 === 1 ? 1 - blend : blend
-    colors.forEach((c, k) => c.copy(palettes[0][k]).lerp(palettes[2][k], canyon))
-    forest.value = 0
+    const zone = sector(d),
+      next = (zone + 1) % skies.length
+    colors.forEach((c, k) => {
+      if (k < 5) c.copy(skies[zone][k]).lerp(skies[next][k], blend)
+    })
+    forest.value = zone === 3 ? 1 - blend : next === 3 ? blend : 0
+    storm.value = zone === 5 ? 1 - blend : next === 5 ? blend : 0
     for (let j = i - 1; j <= i + 4; j++) {
       const m = this.banks[(j + 6) % 6]
       if (m.index !== j || m.seed !== r.seed) m.fill(j, r.seed)
       m.position.set(0, (d - j * span) * drop, d - j * span)
     }
+    this.tracks.material.color.copy(colors[3]).multiplyScalar(0.28)
     this.tracks.update(r)
     this.pitch = damp(this.pitch, r.y ? -0.06 : Math.atan(slope(r.x, d)), 10, dt)
     hero.rotation.set(this.pitch, r.spin - r.vx * 0.039, r.roll, 'YXZ')

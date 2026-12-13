@@ -1,6 +1,13 @@
-import { Run, clamp, damp, type Controls } from '../run'
+import { Run, clamp, damp, region, type Controls } from '../run'
 
-export const deserts = ['Golden Dunes', 'Canyon of Giants']
+export const deserts = [
+  'Golden Dunes',
+  'Canyon of Giants',
+  'Buried Kingdom',
+  'Moonlit Desert',
+  'The Glass Sea',
+  'The Eternal Storm',
+]
 export const drop = 0.145
 // Keep the constant descent separate from the local height to preserve precision.
 export function sand(x: number, d: number) {
@@ -33,6 +40,9 @@ export class Board extends Run {
     this.chunks.clear()
   }
   override step(t: number, c: Controls, pace = 10) {
+    const sector = Math.floor(this.d / region) % deserts.length
+    const glide = sector === 4 && !this.zen
+    const gust = sector === 5 && !this.zen ? 2.2 * Math.sin(this.d * 0.089) : 0
     const pitch = slope(this.x, this.d),
       grounded = this.y <= 0
     const lateral = sand(this.x + 0.5, this.d) - sand(this.x - 0.5, this.d)
@@ -51,15 +61,18 @@ export class Board extends Run {
     this.speed = clamp(
       this.speed +
         t *
-          ((grounded ? -pitch * 18 + 3.5 : 0) + (boost ? 14 : 0) - 0.014 * this.speed ** 2 - brake),
+          ((grounded ? -pitch * 18 + 3.5 : 0) +
+            (boost ? 14 : 0) -
+            (glide ? 0.01 : 0.014) * this.speed ** 2 -
+            brake),
       10,
       33,
     )
     if (this.zen) this.speed = damp(this.speed, pace + 7, 0.75, t)
     this.vx = damp(
       this.vx,
-      c.axis * (grounded ? this.speed * 0.49 : 4) - lateral * 3,
-      grounded ? 3.6 + this.drift * 3 : 0.8,
+      c.axis * (grounded ? this.speed * 0.49 : 4) - lateral * 3 + gust,
+      grounded ? (glide ? 2.1 : 3.6) + this.drift * 3 : 0.8,
       t,
     )
     this.roll = damp(this.roll, -this.vx * 0.033, 8, t)

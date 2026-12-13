@@ -1,3 +1,4 @@
+import { storm } from './sky'
 import { ice, cosmos } from './sky'
 import { names } from './run'
 import { duneSky } from './sky'
@@ -132,6 +133,7 @@ export class View {
     forest.value = b === 0 ? blend : b === 1 ? 1 - blend : 0
     const surf = r instanceof Board
     duneSky.value = +surf
+    storm.value = 0
     ice.value = surf ? 0 : b === 3 ? 1 - blend : b === 2 ? blend : 0
     cosmos.value = surf ? 0 : b === 4 ? 1 - blend : b === 3 ? blend : 0
     if (surf && !this.sea) {
@@ -192,7 +194,7 @@ export class View {
       this.sea!.update(r, this.hero, t, dt, blend)
       this.fog.color.copy(colors[3])
       this.light.color.copy(colors[2])
-      this.fog.density = 0.0089
+      this.fog.density = 0.0089 + 0.009 * storm.value
     }
     this.shadow.position.set(x - 0.15, y + 0.065, 0.24)
     this.shadow.scale.set(0.94, 1.42, 1)
@@ -208,7 +210,9 @@ export class View {
     for (let j = 0; j < p.count; j++)
       p.setXYZ(
         j,
-        Math.sin(j * 52.2) * 17 + Math.cos(t + j) + dust * 3 * Math.sin(t * 2 + j),
+        Math.sin(j * 52.2) * 17 +
+          Math.cos(t + j) +
+          dust * (3 + storm.value * 7) * Math.sin(t * 2 + j),
         (1 - ice.value) * (0.6 + Math.sin(j * 157 + t * (0.37 + 0.22 * forest.value)) * 5 + 4) +
           ice.value * (((j * 7.36 + 100000 - t * 2.2) % 13) - 2),
         6 - ((j * 7.31 + 1000000 - d - t * (0.6 + r.flow)) % 42),

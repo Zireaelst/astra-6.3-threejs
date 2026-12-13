@@ -61,6 +61,7 @@ export const time = { value: 0 },
   forest = { value: 0 }
 export const ice = { value: 0 },
   cosmos = { value: 0 }
+export const storm = { value: 0 }
 export const duneSky = { value: 0 }
 export function sky() {
   const mesh = new T.Mesh(
@@ -74,11 +75,12 @@ export function sky() {
         night: forest,
         descent: duneSky,
         ice,
+        storm,
         cosmos,
       },
       vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `
- varying vec3 v;uniform vec3 col[9];uniform float clock,night,descent,ice,cosmos;
+ varying vec3 v;uniform vec3 col[9];uniform float clock,night,descent,ice,cosmos,storm;
  float hash(vec2 p){vec3 a=fract(p.xyx*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
  float fb(vec2 p){return noise(p)*.54+noise(p*2.2)*.25+noise(p*5.)*.13+noise(p*13.)*.08;}
@@ -106,9 +108,13 @@ export function sky() {
  if((R>.173||q.y<q.x*.24)&&ring>.222&&ring<.331)space+=vec3(1.,.65,.41)*(.5+.24*sin(159.*ring));
  c=mix(c,space,cosmos);
  }
+ if(storm>0.){
+ float dust=fb(p*vec2(5.,10.)+vec2(clock*.44,clock*.1));
+ c=mix(c,vec3(.14,.038,.068),storm*smoothstep(.25,.72,dust));
+ }
  float cloud=fb(p*vec2(3.,23.)+vec2(clock*.012,4.));
  c=mix(c,col[2]*1.2,smoothstep(.57,.77,cloud)*.43);
- vec2 star=p*142.;c+=step(.993-.043*cosmos,hash(floor(star)))*(1.-smoothstep(.0,.19,length(fract(star)-.5)))*(.35+night+cosmos*1.3);
+ vec2 star=p*142.;c+=step(.993-.043*cosmos-.039*night,hash(floor(star)))*(1.-smoothstep(.0,.19,length(fract(star)-.5)))*(.35+night+cosmos*1.3);
  for(int i=0;i<4;i++){
  float k=float(i);
  float x=p.x*4.+k*13.;

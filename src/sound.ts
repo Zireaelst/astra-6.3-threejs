@@ -1,5 +1,5 @@
 import { names } from './run'
-import { Board } from './dunes/board'
+import { Board, deserts } from './dunes/board'
 import { Run, region } from './run'
 export const mix = { master: 68, music: 62, effects: 66, ambient: 52, mute: false }
 export class Sound {
@@ -86,13 +86,13 @@ export class Sound {
     set(this.effects.gain, o.effects / 100)
     set(this.wind.gain, (o.ambient / 100) * (0.19 + r.speed * 0.018))
     const surf = r instanceof Board
-    const b = surf ? 2 * (Math.floor(r.d / region) % 2) : Math.floor(r.d / region) % names.length
+    const b = Math.floor(r.d / region) % (surf ? deserts.length : names.length)
     const f = Math.max(0, 1 - (region - (r.d % region)) / 130)
-    const wind = [490, 960, 300, 1240, 230]
+    const wind = surf ? [500, 360, 680, 280, 1110, 1340] : [490, 960, 300, 1240, 230]
     set(
       this.filter.frequency,
       wind[b] * (1 - f) +
-        wind[surf ? 2 - b : (b + 1) % names.length] * f +
+        wind[(b + 1) % wind.length] * f +
         r.speed * 11 +
         (surf ? r.drift * 1700 : 0),
     )
@@ -107,6 +107,7 @@ export class Sound {
       }
     if (surf && j % 2 === 0) {
       this.tone(base * 0.66, 1.7, 0.091, 0.045, this.music, base * 0.48)
+      if (b === 5 && j % 4 === 0) this.tone(72, 2, 0.16, 0.13, this.music, 32)
       if (j % 4 === 2) this.tone(base * 3, 1.2, 0.039, 0.04, this.music)
     }
     const melody = [0, 7, 12, 16, 14, 7, 9, 4, 7, 12, 19, 16, 14, 12, 7, 9]
