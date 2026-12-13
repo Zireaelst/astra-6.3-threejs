@@ -88,3 +88,17 @@ The five-region build ran 3,458 m continuously at 960 × 540 on Low in Chromium 
 | Valley return | 58.15 | 20.2 ms |
 
 The build now emits independently cacheable engine and game bundles, removing the oversized-chunk warning without increasing its limit. Static assets resolve relative to the entry page. Additional work includes a controller menu, landing feedback control, reduced motion preference, fallback for malformed saves and a WebGL startup message.
+
+## DUNES continuous run · 03:14 TRT
+Zen Surf traveled 3,460.83 m through the full six-region expansion. Chromium SwiftShader, Low, 960 × 540. Peak absolute audio sample was 0.274. Each boundary registered 26 geometries and 38 draw calls. The profile covered Zen Surf and did not simulate a player performing tricks.
+
+| Region | Mean FPS | Frame time p95 |
+| --- | ---: | ---: |
+| Golden Dunes | 58.65 | 19.7 ms |
+| Canyon of Giants | 49.41 | 23.4 ms |
+| Buried Kingdom | 55.78 | 21.6 ms |
+| Moonlit Desert | 58.89 | 19.4 ms |
+| Glass Sea | 55.64 | 22.1 ms |
+| Eternal Storm | 59.89 | 18.8 ms |
+
+The first simulated controller pass caught the mouse overriding D-pad selection on return from Controls. Hover updates now require mouse motion and the rerun passed. A new wall contact check confirmed attachment, kick and landing, then a capture review led to a more central camera and tighter shoe contact.

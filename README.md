@@ -22,6 +22,7 @@ Open the local Vite URL. Select **Begin Journey** or **Zen Mode** to activate au
 | Glide | Hold Space while falling |
 | Sprint and vault low obstacles | Hold Shift |
 | Slide or dive | C or Ctrl |
+| Wall-run | Jump toward a gold rail and keep steering into it. Jump again to kick away |
 | Toggle HUD | H |
 | Pause or resume | Escape |
 
@@ -42,6 +43,8 @@ Customize primary keys under Controls. A standard gamepad supports left-stick st
 | ![Live menu](docs/screenshots/main-menu.png) | ![Fragment trail](docs/screenshots/gameplay-flow.png) |
 
 The Forgotten Valley opens at sunset. Every 576 meters the landscape changes, with the next sky and ground palette arriving gradually over the final 130 meters. The six regions cycle indefinitely. After the Celestial Ruins the trail descends into the Endless Ocean before looping back to the Valley.
+
+![Sunlit crossing in the Endless Ocean](docs/screenshots/endless-ocean.png)
 
 Choose **Photo Mode** from Pause to freeze the scene. Use A and D to orbit, W and S for height and the up and down arrows for the lens. H hides the instructions. Space or Save PNG exports the current rendering without the interface.
 
@@ -69,6 +72,10 @@ node bench.mjs
 
 Quality controls grass density and internal resolution. Try Low on integrated graphics. Browser automation with a software renderer is useful for regression checks. Hardware performance needs separate validation.
 
+## Rendering and accessibility
+
+Use the four presets in Settings to balance internal resolution and vegetation detail. Camera effects control banking and speed-driven field of view. Landing impact has its own slider. The game starts with camera effects at zero when the browser requests reduced motion. Volume controls include master, music, ambient sound and effects. Mute persists across reloads.
+
 ## Hosting
 
 The production build uses relative paths. To stage a static release, serve the contents of dist over HTTP with index.html at the root of the game folder. The development distance controls are excluded from this build. Test an archive locally before any public release.
@@ -83,6 +90,7 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | --- | --- |
 | npm run qa | Exercise the running dev build, including menu input, a saved binding, movement and distant chunk seeks |
 | node input.qa.mjs | Check simulated controller input and recovery from damaged or invalid local preferences |
+| node wall.qa.mjs | Verify rail attachment, kick-off and ground recovery |
 | node bench.mjs | Sample a short Zen run at 960 × 540. Set LOW=1 for the lower preset |
 | node soak.mjs | Run six continuous passages at Zen pace 19 and sample audio peaks, frame times and geometry counts. Set SURF=1 to test Zen Surf |
 | node production.mjs | Check the built game at three aspect ratios with npm run preview active on port 4173 |
