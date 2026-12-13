@@ -12,12 +12,14 @@
 
 8. **Regression** — full-length production daily race, saved score on reload, remapped inputs and simulated gamepad tests, quality changes, and extended retention sampling.
 
+9. **Second polish pass** — measured route sweeps, instanced hazard inlays and pickups, sky occlusion, bounded terrain uploads, wall steering recovery, steady pause framing, seeded opening hints, menu focus, distance-based trails, switch landings and four musical verses.
+
 ## In progress
 - Local owner review candidate. No active implementation blocker.
 
 ## Planned
 - Compare camera, keyboard and controller response with playtest feedback. Target reductions in Forest and Canyon frame times where representative hardware shows sustained drops.
-- Review long-session music repetition and the legibility of lateral obstacles against the light trails. Evaluate environmental variation from additional seeds before adding more regions.
+- Collect listening and gameplay feedback on the longer score and paired chevrons. Evaluate environmental variation from additional seeds before adding more regions.
 - Repeat the WebKit smoke test in native Safari and verify Firefox on a host where its profile opens.
 
 ## Blocked

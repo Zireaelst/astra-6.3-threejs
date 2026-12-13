@@ -3,14 +3,14 @@
 ## Autonomous tasks
 - Resume from SESSION_STATE.md. Recheck the production build, movement tests and gallery if source changes. Keep release verification separate from development-only seed and seek controls.
 - Re-run Chromium and WebKit launch checks after rendering or input changes.
-- If profiling slower devices, compare Forest canopy overdraw and Canyon geometry cost at the same resolution, seed and quality. Rerun continuous measurements before accepting a performance change.
+- For device comparisons run QUALITY=1 node profile.mjs on the development server. Match the Forest, Canyon and Valley measurements in NIGHT_REPORT.md. Rerun continuous measurements before accepting a performance change.
 
 ## Bugs
 No confirmed critical gameplay defect remains in the tested Chromium configuration. Regression risks include camera clipping near sharply curved rails, occasional variation in generated shoreline intersections and stutter on chunk replacement. Chromium heap and buffer sampling covers one seed and two modes. It cannot establish a memory ceiling for all machines.
 
 ## Improvements
-- Tune obstacle contrast, cliff placement and music phrasing using actual playtest feedback.
-- Evaluate controller-only launch audio. A browser can require mouse or keyboard activation. Keyboard entry is still used for key rebinding.
+- Review the new chevrons, switch stance and 128-beat score on varied monitors and audio equipment. Check long sessions for repetition.
+- Check controller-only launch audio on retail browser profiles. A browser can require mouse or keyboard activation. Keyboard entry is still used for key rebinding.
 - Keep packaging, test coverage and visual documentation current. Avoid adding modes without a clear gameplay purpose.
 
 ## Human intervention required

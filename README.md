@@ -107,6 +107,8 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | --- | --- |
 | npm run qa:game | Run the main browser suite, controller recovery, wall-run and DUNES tests in sequence |
 | npm run qa | Exercise the running dev build, including menu input, a saved binding, movement and distant chunk seeks |
+| node audio.qa.mjs | Launch by simulated gamepad, suspend the real audio graph and measure its recovery, mute and restoration |
+| node switch.qa.mjs | Land a half-turn, carve in the new stance and restart |
 | node input.qa.mjs | Check simulated controller input and recovery from damaged or invalid local preferences |
 | node wall.qa.mjs | Verify rail attachment, held steering on kick-off, glide and pause framing. Set CAPTURE=1 for the two movement screenshots |
 | QUALITY=1 node profile.mjs | Compare fixed 960 × 540 Forest, Canyon and Valley sweeps on Medium. Use 0 for Low |
@@ -138,7 +140,7 @@ Select **Dunes** from the live menu. Choose **Sand surf** for score and combos o
 
 In Sand Surf, the Glass Sea reduces grip and the Eternal Storm adds a crosswind. Zen Surf suppresses these handling changes.
 
-Carve with A and D. Hold C to drift and build boost. Spend it with Shift. Jump with Space or ride a crest at speed, then hold C in the air to spin. Release near multiples of 180° to land in alignment. Direction changes affect rotation. The board samples height and lateral slope continuously, carrying velocity over the crests. Its physics, terrain and tracks live under src/dunes.
+Carve with A and D. Hold C to drift and build boost. Spend it with Shift. Jump with Space or ride a crest at speed, then hold C in the air to spin. Release near multiples of 180° to land in alignment. Direction changes affect rotation. Landing an odd number of half-turns swaps your lead foot until you switch back. The board samples height and lateral slope continuously, carrying velocity over the crests. Its physics, terrain and tracks live under src/dunes.
 
 Run node dunes.qa.mjs to test both modes, the board controls, restart, record saving and returning to the original game. CAPTURE=1 node dunes.qa.mjs refreshes these screenshots.
 
