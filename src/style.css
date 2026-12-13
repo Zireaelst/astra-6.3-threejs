@@ -291,3 +291,21 @@ i {
 .binding button:hover {
   background: #ffffff16;
 }
+
+.photo {
+  background: none;
+}
+.photo footer {
+  background: #1a1229ad;
+  padding: 15px 20px;
+  gap: 12px;
+}
+.photo button {
+  color: #ffdf91;
+  border: 1px solid;
+  padding: 9px 12px;
+}
+.photo footer span {
+  display: flex;
+  line-height: 1.9;
+}

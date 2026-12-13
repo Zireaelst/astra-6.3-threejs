@@ -1,3 +1,4 @@
+import { Photo } from './photo'
 import { Board } from './dunes/board'
 import { Input, keys, standard, assign, type Action } from './input'
 import { bindings } from './save'
@@ -10,6 +11,7 @@ import { main, render, hud, type Screen } from './ui'
 const v = new View(),
   audio = new Sound(),
   input = new Input()
+let photo: Photo | undefined
 let capture: Action | undefined
 let r = new Run(),
   progress = new Progress(),
@@ -47,6 +49,13 @@ function action(id: string) {
     return
   }
   switch (id) {
+    case 'photo':
+      photo = new Photo(v)
+      show('photo')
+      break
+    case 'download':
+      photo?.download()
+      break
     case 'resetKeys':
       Object.assign(bindings, standard)
       show('controls')
@@ -148,6 +157,13 @@ onkeydown = (e) => {
     else if (screen !== 'title') action('back')
     return
   }
+  if (screen === 'photo') {
+    e.preventDefault()
+    if (!e.repeat && k === 'KeyH') main.hidden = !main.hidden
+    if (!e.repeat && k === 'Space') photo?.download()
+    keys.add(k)
+    return
+  }
   if (screen !== 'play') return
   if (k === 'Space' || k.startsWith('Arrow')) e.preventDefault()
   keys.add(k)
@@ -196,7 +212,8 @@ function tick(now: number) {
     }
   }
   audio.update(r, o, playing)
-  if (playing || !inRun || dirty) v.draw(r, dt, !inRun, o, dirty)
+  if (screen === 'photo') photo?.draw(keys, dt)
+  else if (playing || !inRun || dirty) v.draw(r, dt, !inRun, o, dirty)
   dirty = false
   requestAnimationFrame(tick)
 }

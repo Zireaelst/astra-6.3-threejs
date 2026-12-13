@@ -34,10 +34,14 @@ Customize primary keys under Controls. A standard gamepad supports left-stick st
 | The Luminous Forest | The Crimson Expanse |
 | --- | --- |
 | ![Forest pools and luminous fungi](docs/screenshots/luminous-forest.png) | ![An ancient gate in the Expanse](docs/screenshots/crimson-expanse.png) |
+| **The Frostbound Peaks** | **The Celestial Ruins** |
+| ![Ice and aurora](docs/screenshots/frostbound-peaks.png) | ![Floating temples](docs/screenshots/celestial-ruins.png) |
 | **Title screen** | **Journey** |
 | ![Live menu](docs/screenshots/main-menu.png) | ![Fragment trail](docs/screenshots/gameplay-flow.png) |
 
-The Forgotten Valley opens at sunset. Every 576 meters the landscape changes, with the next sky and ground palette arriving gradually over the final 130 meters. The three regions cycle indefinitely.
+The Forgotten Valley opens at sunset. Every 576 meters the landscape changes, with the next sky and ground palette arriving gradually over the final 130 meters. The five regions cycle indefinitely.
+
+Choose **Photo Mode** from Pause to freeze the scene. Use A and D to orbit, W and S for height and the up and down arrows for the lens. H hides the instructions. Space or Save PNG exports the current rendering without the interface.
 
 ## Development
 

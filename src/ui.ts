@@ -34,12 +34,13 @@ const range = (key: keyof typeof o, label: string, min = 0, max = 100, step = 1)
 const toggle = (key: 'mute' | 'hud', label: string) =>
   row(label, `<input type="checkbox" data-key="${key}" ${o[key] ? 'checked' : ''}>`)
 export type Screen =
-  'dunes' | 'title' | 'settings' | 'controls' | 'records' | 'play' | 'pause' | 'results'
+  'photo' | 'dunes' | 'title' | 'settings' | 'controls' | 'records' | 'play' | 'pause' | 'results'
 export function render(screen: Screen, r: Run) {
   main.className = screen
   const panel = (name: string, body: string, back = true) =>
     `<section><small>A F T E R L I G H T</small><h2>${name}</h2>${body}${back ? button('back', 'Back') : ''}</section>`
   const pages = {
+    photo: `<footer><span>A / D · Orbit　 W / S · Height　 ↑ / ↓ · Lens　 H · Hide　 Esc · Back</span>${button('download', 'Save PNG')}</footer>`,
     title: `<div class="brand">${emblem}<h1>AFTERLIGHT</h1><div class="rule">✦</div><nav>${button('journey', 'Begin Journey') + button('zen', 'Zen Mode') + button('dunes', 'Dunes') + button('records', 'Records') + button('settings', 'Settings') + button('controls', 'Controls')}</nav></div>
  <footer><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate　 <kbd>Enter</kbd> Select</span><aside><button aria-label="Toggle sound" data-id="mute">${icon(o.mute ? 'mute' : 'sound')}</button><button aria-label="Fullscreen" data-id="full">${icon('full')}</button></aside></footer>`,
     dunes: panel(
@@ -58,6 +59,7 @@ export function render(screen: Screen, r: Run) {
       'Paused',
       stats(r) +
         button('resume', 'Resume') +
+        button('photo', 'Photo Mode') +
         button('settings', 'Settings') +
         button('controls', 'Controls') +
         button('restart', 'Restart') +
