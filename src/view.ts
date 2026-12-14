@@ -1,3 +1,4 @@
+import { Resolution } from './resolution'
 import { Markers } from './markers'
 import { Ocean } from './ocean'
 import { storm } from './sky'
@@ -25,6 +26,7 @@ export class View {
   cam = new T.PerspectiveCamera(57, 1, 0.055, 530)
   renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
   sea?: Sea
+  private resolution = new Resolution()
   private detail = -1
   private bank = 0
   railOffset = 0
@@ -80,6 +82,7 @@ export class View {
     document.body.prepend(this.renderer.domElement)
   }
   resize(q: number) {
+    this.resolution.reset()
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, [0.7, 1, 1.5, 2][q]))
     this.renderer.setSize(innerWidth, innerHeight)
     this.cam.aspect = innerWidth / innerHeight
@@ -90,6 +93,11 @@ export class View {
     }
   }
   draw(r: Run, dt: number, idle: boolean, o: Options, snap = false) {
+    if (o.quality === 1) {
+      if (idle && this.resolution.scale < 1) this.resize(o.quality)
+      else if (!idle && !snap && this.resolution.sample(dt))
+        this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * this.resolution.scale)
+    }
     const d = r.d,
       t = (time.value += dt),
       b = Math.floor(d / region) % names.length,

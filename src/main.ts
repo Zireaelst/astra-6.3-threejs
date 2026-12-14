@@ -77,6 +77,7 @@ function play(v: View) {
     }
     switch (id) {
       case 'photo':
+        if (o.quality === 1) v.resize(o.quality)
         photo = new Photo(v, r instanceof Board ? undefined : r.d)
         show('photo')
         break
