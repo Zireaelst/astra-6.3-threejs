@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { Run, damp, clamp } from './run'
+import { Run, damp, clamp, wallSide, span } from './run'
 const dark = 0x211833,
   trim = 0xffcb61
 const body = new T.CylinderGeometry(0.7, 1, 1, 9)
@@ -172,6 +172,10 @@ export class Traveler extends T.Group {
       this.elbows[i].rotation.x = damp(this.elbows[i].rotation.x, 0.13 + drive * 1.28, 26, dt)
       a.rotation.z = sign * (0.2 + drive * 0.21 + this.spread * 1.32)
     }
+    // The approach to a rail pushes the loose fabric toward the open lane.
+    const rail = running ? wallSide(Math.floor((r.d + 5) / span)) : 0
+    const near = clamp((r.x * rail - 1.5) / 1.95)
+    const pressure = near * near * (3 - 2 * near)
     const p = this.cloth.attributes.position
     for (let j = 0; j <= 20; j++)
       for (let i = 0; i <= 10; i++) {
@@ -180,7 +184,8 @@ export class Traveler extends T.Group {
         const flare = drive * (1 - this.spread)
         const gust = Math.sin(7 * v - 7 * t + u * 1.3)
         const fold = Math.sin(u * 7 + v * 2 - 4 * t)
-        const drift = flare * (0.95 + 0.14 * gust) + this.wind
+        const drift =
+          (flare * (0.95 + 0.14 * gust) + this.wind) * (1 - pressure) - rail * pressure * 1.13
         p.setXYZ(
           j * 11 + i,
           u * (0.3 + v * (0.41 + 1.4 * this.spread - 0.11 * flare)) +
@@ -199,7 +204,11 @@ export class Traveler extends T.Group {
         const v = j / 28
         q.setXYZ(
           j * 2 + i,
-          0.12 + v * (1.08 - drive * 2.28 + 0.31 * Math.sin(v * 6 - t * 4) + this.wind),
+          0.12 +
+            v *
+              ((1.08 - drive * 2.28 + this.wind) * (1 - pressure) -
+                rail * pressure * 1.48 +
+                0.31 * Math.sin(v * 6 - t * 4)),
           0.5 + i * (0.11 - 0.055 * v) + v * (0.19 * Math.cos(v * 9 - t * 6) - 0.14 - drive * 0.3),
           0.32 + v * (0.63 + speed * 0.98 + r.flow * 0.36),
         )
