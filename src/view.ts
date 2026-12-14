@@ -142,9 +142,10 @@ export class View {
       this.light.color.copy(colors[2])
       this.fog.density = 0.0089 + 0.009 * storm.value
     }
-    this.shadow.position.set(x - 0.15, y + 0.065, 0.24)
-    this.shadow.scale.set(0.94, 1.42, 1)
-    this.shadow.material.opacity = 0.82 / (1 + r.y)
+    this.shadow.position.set(x - 0.15, y + 0.065, 0.43)
+    this.shadow.scale.set(0.67, 1.66, 1)
+    this.shadow.rotation.z = -0.29
+    this.shadow.material.opacity = 0.68 / (1 + r.y)
     this.shadow.rotation.x =
       -Math.PI / 2 + Math.atan(surf ? slope(x, d) : (height(d + 1) - height(d - 1)) * 0.5)
     this.pools.update(d)
@@ -173,13 +174,14 @@ export class View {
       const center = bend(d - 5.7)
       cam.position.x = clamp(cam.position.x, center - 3.49, center + 3.49)
     }
-    cam.position.y += (y + (idle ? 2.05 : surf ? 3.65 : 2.85) + r.y * 0.45 - cam.position.y) * k
-    cam.position.z = idle ? 6.1 : 5.2 + 0.046 * r.speed
-    cam.fov = idle ? 53 : damp(cam.fov, o.fov + (r.speed - 10) * 0.88 * o.motion, 5, dt)
+    cam.position.y += (y + (idle ? 2.05 : surf ? 3.65 : 2.65) + r.y * 0.45 - cam.position.y) * k
+    cam.position.z = idle ? 6.1 : surf ? 5.2 + 0.046 * r.speed : 5.55 + 0.016 * r.speed
+    const rush = surf ? (r.speed - 10) * 0.88 : clamp((r.speed - 12) * 0.91, 0, 12)
+    cam.fov = idle ? 53 : damp(cam.fov, o.fov + rush * o.motion, 5, dt)
     cam.updateProjectionMatrix()
     cam.lookAt(
       idle ? cam.position.x + 0.46 : surf ? r.x + r.vx * 0.18 : bend(d + 9) + r.x * 0.74,
-      cam.position.y - (idle ? 0.58 : surf ? 3.86 : 2.37) + r.land * o.motion * o.landing,
+      cam.position.y - (idle ? 0.58 : surf ? 3.86 : 1.84) + r.land * o.motion * o.landing,
       -10,
     )
     this.bank = snap ? r.vx : damp(this.bank, r.vx, 12, dt)

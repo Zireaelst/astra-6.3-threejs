@@ -1,3 +1,4 @@
+import { windPrint, sandLighting } from './sandlight'
 import { names, wallSide } from './run'
 import { poolCenter } from './water'
 import { guardian } from './guardians'
@@ -11,14 +12,20 @@ const stone = new T.Color('#392638'),
   gold = new T.Color('#ffcb66'),
   red = new T.Color('#ba2636')
 const mat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
+const windMap = { value: windPrint() }
 mat.onBeforeCompile = (s) => {
   s.uniforms.clock = time
+  s.uniforms.windMap = windMap
+  s.fragmentShader =
+    'uniform sampler2D windMap; varying vec3 vFloor;\n' +
+    s.fragmentShader.replace('#include <color_fragment>', sandLighting)
   s.vertexShader =
-    'uniform float clock;attribute float wind;\n' +
+    'varying vec3 vFloor; uniform float clock;attribute float wind;\n' +
     s.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
- if(wind<0.) transformed.y+=.64*sin(clock*.66+wind);else{
+ vFloor=vec3(position.xz,float(wind==-100.));
+ if(wind==-100.){}else if(wind<0.) transformed.y+=.64*sin(clock*.66+wind);else{
  transformed.x+=wind*(.42*sin(position.x*.73+position.z*.4+clock*2.)+.25*sin(position.z+clock*3.));
  transformed.y+=abs(wind)*.14*cos(clock*3.+position.x);}`,
     )
@@ -125,6 +132,8 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
       -85, -54, -38, -27, -20, -14, -10, -8, -6, -5, -4, -2, 0, 2, 4, 5, 6, 8, 10, 14, 20, 27, 38,
       54, 85,
     ]
+    // Reserve a wind attribute value for the stationary ground surface.
+    levitate = -100
     for (let s = 0; s < span; s += 2)
       for (let j = 1; j < cols.length; j++) {
         const a = cols[j - 1],
@@ -134,15 +143,16 @@ export class Land extends T.Mesh<T.BufferGeometry, T.MeshBasicMaterial> {
           ? tint(s, 4)
           : tint(s, 5).lerp(tint(s, 6), 0.35 + 0.3 * Math.sin(a * 0.6 + s * 0.19))
         const light = trail
-          ? 0.84 + 0.09 * Math.cos(s * 0.25 + a * 0.73)
+          ? 0.83 + 0.045 * Math.cos(s * 0.25 + a * 0.73)
           : 0.84 + 0.24 * Math.cos(a * 0.45 - s * 0.31)
         const p = ground(a, s),
           q = ground(b, s),
           u = ground(b, s + 2),
           v = ground(a, s + 2)
-        tri(p, q, u, shade(color, light + r() * 0.09))
-        tri(p, u, v, shade(color, light + r() * 0.09))
+        tri(p, q, u, shade(color, light + r() * 0.05))
+        tri(p, u, v, shade(color, light + r() * 0.05))
       }
+    levitate = 0
     for (let j = 0; j < 90; j++) {
       const a = (r() < 0.5 ? -1 : 1) * (4.6 + 32 * r() ** 2),
         [x, y, z] = ground(a, r() * 48),

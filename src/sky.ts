@@ -1,13 +1,13 @@
 import * as T from 'three'
 export const palettes = [
   [
-    '#643f76',
-    '#ff8562',
-    '#ffe59a',
-    '#ffcc82',
-    '#ffdca6',
-    '#eb9352',
-    '#94454c',
+    '#855679',
+    '#ffac6b',
+    '#fff0b3',
+    '#ffce8b',
+    '#efa760',
+    '#df8447',
+    '#944438',
     '#472e4a',
     '#ffdc53',
   ],
@@ -106,7 +106,7 @@ export function sky() {
  c+=ice*vec3(.07,.64,.43)*rays*exp(-abs(p.y-curtain)*13.);
  }
  vec3 sun=mix(vec3(1.,.73,.26),vec3(.28,.98,1.),max(ice,night));
- c+=sun*(.31*exp(-4.*r)+.65*exp(-14.*r));
+ c+=sun*(.42*exp(-4.*r)+.85*exp(-13.*r));
  c=mix(c,sun*1.65+.36,1.-smoothstep(.103,.105,r));
  if(cosmos>.0){
  vec3 space=mix(vec3(.37,.16,.68),vec3(.018,.007,.065),smoothstep(-.17,.36,p.y));
@@ -136,6 +136,7 @@ export function sky() {
  vec3 rock=mix(col[3],col[7],.14+k*.20);
  if(p.y<y){c=mix(rock,col[3],clamp((y-p.y)*3.,0.,.66));break;}
  }
+ c+=vec3(1.,.63,.25)*.23*exp(-r*5.5)*(1.-max(night,cosmos));
  // A loose flock on the thermals
  if(p.y>.22&&p.y<.34&&p.x>-.02&&p.x<.43)for(int i=0;i<9;i++){
  float j=float(i);vec2 b=p-vec2(.055+.037*j+.055*sin(clock*.11+j),.27+.043*sin(j*4.+clock*.17));
