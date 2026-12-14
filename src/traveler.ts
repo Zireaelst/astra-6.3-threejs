@@ -44,7 +44,7 @@ export class Traveler extends T.Group {
     part(t, trim, 0, 0.01, 0, 0.33, 0.08, 0.21)
     part(t, 0x991432, 0, 0.61, 0, 0.3, 0.31, 0.29, orb)
     part(t, 0xe42232, 0, 0.78, 0, 0.257, 0.33, 0.28, orb)
-    part(t, 0xe42232, 0, 0.99, 0.145, 0.218, 0.26, 0.23, gem).rotation.x = 0.52
+    part(t, 0xe42232, 0, 0.934, 0.125, 0.212, 0.23, 0.21, gem).rotation.x = 0.52
     part(t, dark, 0, 0.77, -0.2, 0.235, 0.276, 0.16, orb)
     part(t, trim, 0, 0.51, 0, 0.37, 0.085, 0.31)
     part(t, 0xc01428, 0, 0.436, 0, 0.412, 0.135, 0.32)
@@ -129,7 +129,7 @@ export class Traveler extends T.Group {
     const crouch = this.drop,
       drive = this.drive
     const lift = swing * swing * drive
-    const y = 0.915 + lift * 0.116 + 0.016 * Math.sin(t * 3) - crouch
+    const y = 0.92 - drive * 0.047 + lift * 0.099 + 0.016 * Math.sin(t * 3) - crouch
     this.torso.position.y = y
     this.torso.rotation.x = damp(
       this.torso.rotation.x,
@@ -137,7 +137,7 @@ export class Traveler extends T.Group {
       17,
       dt,
     )
-    this.torso.rotation.y = swing * drive * 0.22 - r.vx * 0.025
+    this.torso.rotation.y = swing * drive * 0.12 - r.vx * 0.025
     this.rotation.z = damp(this.rotation.z, -r.vx * 0.026 + r.wall * 0.64, 11, dt)
     for (let i = 0; i < 2; i++) {
       const a = this.arms[i],
@@ -155,7 +155,7 @@ export class Traveler extends T.Group {
           ? 1.26 + sign * 0.18
           : airborne
             ? 0.41 + sign * 0.76
-            : 0.26 - 0.92 * knee + 0.15 * Math.cos(cycle)
+            : 0.25 - 0.99 * knee - 0.045 * Math.cos(cycle)
       l.rotation.x = damp(l.rotation.x, reach, 48, dt)
       l.children[1].rotation.x = damp(
         l.children[1].rotation.x,
@@ -180,7 +180,7 @@ export class Traveler extends T.Group {
         const flare = drive * (1 - this.spread)
         const gust = Math.sin(7 * v - 7 * t + u * 1.3)
         const fold = Math.sin(u * 7 + v * 2 - 4 * t)
-        const drift = flare * (0.78 + 0.19 * gust) + this.wind
+        const drift = flare * (0.95 + 0.14 * gust) + this.wind
         p.setXYZ(
           j * 11 + i,
           u * (0.3 + v * (0.41 + 1.4 * this.spread - 0.11 * flare)) +
@@ -188,7 +188,7 @@ export class Traveler extends T.Group {
             0.065 * v * gust,
           0.47 -
             v * (1.04 - 0.34 * speed - crouch - 0.3 * this.spread) +
-            v * (0.073 * fold + 0.105 * gust + flare * (0.13 * u - 0.18)),
+            v * (0.073 * fold + 0.105 * gust + flare * (0.13 * u - 0.085)),
           0.275 - 0.19 * u * u + v * (0.4 + speed * 0.85 + 0.12 * fold + 0.13 * gust),
         )
       }

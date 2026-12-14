@@ -7,7 +7,7 @@ import { duneSky } from './sky'
 import { Board, sand, slope } from './dunes/board'
 import { Sea } from './dunes/sea'
 import { Pools } from './water'
-import { soft, Wake, Sparks } from './effects'
+import { soft, Wake, Sparks, FootDust } from './effects'
 import * as T from 'three'
 import { Run, bend, height, region, span, clamp, damp } from './run'
 import { sky, colors, palettes, forest, time } from './sky'
@@ -36,6 +36,7 @@ export class View {
   particles = new T.BufferGeometry()
   ocean = new Ocean()
   pools = new Pools()
+  private footDust = new FootDust()
   sparks = new Sparks()
   wake = new Wake()
   shadow = new T.Mesh(new T.CircleGeometry(1, 24), new T.MeshBasicMaterial({ color: 0x4c1c39 }))
@@ -51,6 +52,7 @@ export class View {
       this.markers,
       this.pools,
       this.sparks,
+      this.footDust,
       this.wake,
       this.sky,
       this.hero,
@@ -152,6 +154,8 @@ export class View {
     this.ocean.update(d, surf ? 0 : b === 5 ? 1 - blend : b === 4 ? blend : 0)
     if (!surf && !idle) this.sparks.update(r, x, y, t)
     else this.sparks.visible = false
+    if (!surf && !idle && o.quality > 0) this.footDust.update(r, x, y, t, snap)
+    else this.footDust.visible = false
     this.wake.update(r, x, y + r.y)
     const dust = surf ? 1 : b === 2 ? 1 - blend : b === 1 ? blend : 0
     const p = this.particles.attributes.position

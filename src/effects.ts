@@ -105,3 +105,68 @@ export class Sparks extends T.Points<T.BufferGeometry, T.PointsMaterial> {
     p.needsUpdate = true
   }
 }
+
+// Leave a small plume at each footfall. Each particle stays in world space as
+// the runner turns or jumps, then fades before the camera catches up.
+export class FootDust extends T.Points<T.BufferGeometry, T.PointsMaterial> {
+  private previous = -1
+  private cursor = 0
+  private motes = Array.from({ length: 36 }, () => ({ d: -100, x: 0, y: 0, born: -100 }))
+  constructor() {
+    super(
+      new T.BufferGeometry(),
+      new T.PointsMaterial({
+        map: soft,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.25,
+        size: 0.52,
+        vertexColors: true,
+        blending: T.AdditiveBlending,
+      }),
+    )
+    this.frustumCulled = false
+    for (const k of ['position', 'color'])
+      this.geometry.setAttribute(
+        k,
+        new T.BufferAttribute(new Float32Array(this.motes.length * 3), 3),
+      )
+  }
+  update(r: Run, x: number, y: number, t: number, snap: boolean) {
+    const step = Math.floor(r.stride / Math.PI)
+    if (snap) {
+      this.previous = step
+      for (const m of this.motes) m.born = -100
+    }
+    if (!r.y && step !== this.previous) {
+      const side = step % 2 ? 1 : -1
+      for (let j = 0; j < 12; j++) {
+        const m = this.motes[this.cursor++ % this.motes.length]
+        m.d = r.d
+        m.x = x + side * 0.15
+        m.y = y
+        m.born = t
+      }
+    }
+    this.previous = step
+    const { position, color } = this.geometry.attributes
+    let count = 0
+    this.motes.forEach((m, i) => {
+      const age = t - m.born,
+        z = r.d - m.d
+      if (age < 0 || age > 0.38 || z < 0 || z > 5.2) return
+      const fade = (1 - age / 0.38) * (1 - z / 5.2)
+      position.setXYZ(
+        count,
+        m.x + Math.sin(i * 19) * (0.06 + age * 2.5),
+        m.y + 0.04 + age * (1.3 + Math.sin(7 * i)),
+        z + 0.11 + age * Math.cos(i * 3),
+      )
+      color.setXYZ(count, fade, fade * 0.64, fade * 0.31)
+      count++
+    })
+    this.geometry.setDrawRange(0, count)
+    this.visible = count > 0
+    position.needsUpdate = color.needsUpdate = true
+  }
+}
