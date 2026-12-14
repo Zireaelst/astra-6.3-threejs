@@ -26,7 +26,7 @@ Open the local Vite URL. Select **Begin Journey** or **Zen Mode** to activate au
 | Toggle HUD | H |
 | Pause or resume | Escape |
 
-**Journey** rewards near misses, landings and chains of light with a growing score multiplier. Dodge tall pillars, vault low walls and duck beneath lintels. A hit costs momentum. End a run from the pause screen to review it. **Zen** removes hazards and score pressure. Set a pace in Settings and follow the scenery. Both modes contribute to cloak colors in Records.
+**Journey** starts at 16 m/s. Hold Shift for an immediate surge toward 21 m/s. Flow and distance can bring a full sprint up to 27 m/s. The cloak streams away from nearby rails, and the dust at your heels marks each stride. Journey rewards near misses, landings and chains of light with a growing score multiplier. Dodge tall pillars, vault low walls and duck beneath lintels. A hit costs momentum. End a run from the pause screen to review it. **Zen** removes hazards and score pressure. Set a pace in Settings and follow the scenery. Both modes contribute to cloak colors in Records.
 
 **Daily Run** sets a 1,152 m course with a denser obstacle pattern and a new seed at midnight UTC. Finishing banks your best daily total locally. Collect light for bonus points and finish under 100 seconds for a time bonus.
 
@@ -80,7 +80,7 @@ node bench.mjs
 - src/score.ts arranges four melodic verses, with offbeat accents on the board and answering notes at high flow. src/sound.ts synthesizes the music, wind and movement cues using Web Audio.
 - src/main.ts, ui.ts and save.ts manage input, menus, settings and local progression.
 
-Quality controls grass density and internal resolution. Try Low on integrated graphics. Browser automation with a software renderer is useful for regression checks. Hardware performance needs separate validation.
+Quality controls grass density and internal resolution. On Medium the scene can drop to 76% or 70% resolution after sustained slow frames. Menus and HUD retain native resolution. Photo Mode restores the full Medium resolution. Try Low on integrated graphics. Browser automation with a software renderer is useful for regression checks. Hardware performance needs separate validation.
 
 ## Rendering and accessibility
 
@@ -115,6 +115,7 @@ Playable development build. See [night report](NIGHT_REPORT.md) and [roadmap](RO
 | node photo.qa.mjs | Confirm the cloak remains visible during low orbits at both rails |
 | node wall.qa.mjs | Verify rail attachment, held steering on kick-off, glide and pause framing. Set CAPTURE=1 for the two movement screenshots |
 | QUALITY=1 node profile.mjs | Compare fixed 960 × 540 Forest, Canyon and Valley sweeps on Medium. Use 0 for Low |
+| node sprint.qa.mjs | Measure a real-time 205 m Journey opening in Chromium, with sprint from 18 m onward. Set QUALITY=0 for Low |
 | node bench.mjs | Sample a short Zen run at 960 × 540. Set LOW=1 for the lower preset |
 | node soak.mjs | Run six continuous passages at Zen pace 19 and sample audio peaks, frame times and geometry counts. Set SURF=1 to test Zen Surf |
 | node memory.mjs | Drive 14.4 km in each game at a simulated 100 ms per frame, sampling retained heap and buffer capacity after garbage collection |

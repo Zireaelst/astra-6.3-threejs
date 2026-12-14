@@ -18,3 +18,7 @@ No confirmed critical gameplay defect remains in the tested Chromium configurati
 - **Firefox** — the Playwright Firefox binary exited with “Could not find profile folder” before opening the page. Fresh temporary and dedicated profiles produced the same error. On another desktop with a working Playwright Firefox installation, run npx playwright install firefox and npm run preview, then ENGINE=firefox node production.mjs from a second terminal. This affects Firefox verification only.
 - **Hardware review** — run npm install and npm run dev on a GPU-equipped desktop, open the printed URL and compare Medium and Low over a full cycle. Try both steering schemes with a physical controller. Listen for balance in headphones and speakers. Automated Chromium uses software rendering and simulated buttons. This affects hardware and comfort claims, without blocking local development.
 - **Publication** — the owner must authorize any push or upload. Inspect git status -sb, git log --oneline 9e6c81a..HEAD and the local release/afterlight.zip before deciding. This blocks remote publication only.
+
+## Sprint follow-up
+- Compare saved Daily scores across physics revisions before deciding on a new record category. Preserve existing progress.
+- Repeat node sprint.qa.mjs on hardware at 60 Hz and 120 Hz. Check that the small cloak movements remain readable in turns.

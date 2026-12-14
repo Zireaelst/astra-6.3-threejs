@@ -30,3 +30,9 @@
 - Added UTC Daily Run, gold-rail wall-running with kick-off grace, the Endless Ocean, directional menu input and adjustable landing feedback.
 - Added recovery for invalid local preferences, reduced-motion defaults and a WebGL startup fallback.
 - Split the game from Three.js engine bundles. Added relative hosting, ZIP packaging, archive verification and an updated gallery.
+
+## 2026-12-14 · Sprint and atmosphere
+
+- Increased starting pace and sprint acceleration, sharpened steering and shortened stumble recovery. Kept Zen speed configurable.
+- Added a forward-leaning stride, elbow and knee articulation, a narrower hood, a wind-swept cloak, rail clearance and footfall dust.
+- Updated the sunset, terrain texture, camera and contact shadow. Added adaptive Medium resolution and real-time sprint checks.

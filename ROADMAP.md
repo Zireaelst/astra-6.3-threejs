@@ -26,3 +26,6 @@
 - The local Playwright Firefox process cannot open a fresh profile. Chromium and WebKit were both verified.
 - Real GPU profiling, physical controller testing and listening checks require access to the relevant hardware. This leaves the 60 FPS hardware target unverified.
 - Remote publication requires explicit owner authorization.
+
+## December 14 update
+Completed the faster runner, athletic stride, cloth clearance, sunset trail treatment and adaptive Medium display. Planned follow-up includes high refresh rate review and record comparability.

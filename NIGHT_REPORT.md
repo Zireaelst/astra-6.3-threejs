@@ -221,3 +221,15 @@ As of 13:29 TRT on 13 December 2026 both games are ready for local review. Final
 Branch main started at c3da23c and reached the last automated visibility test at 9f6654f. This handoff brings the session to 18 new local commits, 62 since the original 9e6c81a. Use git log -1 --oneline for the handoff hash. No push or publication occurred. The tracked working tree is clean at handoff. Use npm install, npm run dev, npm run test and npm run build. npm run package regenerates the local archive.
 
 Next prioritize issues observed on representative displays, physical gamepads and speakers, then keyboard and controller navigation at high browser zoom. Firefox profile startup remains unverified. TODO.md contains exact human checks. No manual step blocks local play.
+
+## Session 03 · 14 December 2026
+
+Local movement and visual revision, approximately 22:43–22:51 TRT. Branch main started at af5dd6f, the prior published version. See CHANGELOG.md for the movement and rendering changes. Latest implementation 8f99a9d. No remote release of this revision.
+
+The old cloak covered the legs during the stride. The new model exposes the footwork and bends its elbows. A low right-side photo initially showed the new cape intersecting a wall. A proximity response now sends the trailing edge back toward the open lane. The paired rail and 48-view checks passed after that correction. The build, formatting and 31 unit checks passed. Eight gallery images were refreshed. The local 14 s silent video uses scripted controls and fixed 60 Hz frame capture at 1280 × 720. It is independent of real-time timing measurements.
+
+The real-time sprint check used headless Chromium at 960 × 540 on seed 432. It holds sprint from 18 m, avoids the center pillar and stops after 205 m. Both presets started at 16 m/s, finished at 22.9 m/s and collected five fragments in about 9.3 seconds. Medium measured 56.5 FPS during sprint with 33.3 ms p95 and a final render width of 729 px. Low measured 59.3 FPS with 16.8 ms p95 and a width of 672 px. Short software-renderer samples cannot establish hardware performance. No record migration was performed. Prior scores reflect the previous pace.
+
+![Fast run in the Valley](docs/screenshots/afterlight-hero.png)
+
+Final production checks passed in Chromium and WebKit. The archived game launched all five modes without external requests. The final settings, rail orbit, wall kick, glide and pause tests passed. Seven local commits including the handoff. Run npm run dev or npm run preview to play the updated build.

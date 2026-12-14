@@ -1,4 +1,12 @@
-# Session 02 · Local review build
+# Session 03 · Sprint and atmosphere
+
+14 December 2026. Branch main. Started from af5dd6f, the previous GitHub and Vercel release. Current implementation 8f99a9d. This sprint revision is local only. Keep the review build separate from production until the owner requests publication.
+
+Journey now starts at 16 m/s and Daily at 18 m/s. The runner has articulated arms and an asymmetric wind-driven cape. Zen respects its saved pace. Added filtered sand ripples, sunset lighting, foot dust, camera tuning and an adaptive Medium preset. Review the 14-second silent 60 fps gameplay clip at release/afterlight-run.mp4 if present. Generated releases are ignored by Git.
+
+The build, formatting and 31 Vitest cases passed. Run node sprint.qa.mjs on the dev server for a 205 m real-time run. Test both wall directions with node photo.qa.mjs after changing cloth. Next compare responsiveness on physical controllers and high refresh rate hardware. Check the changed Daily pace against existing local records. See NIGHT_REPORT.md for current measurements and the earlier handoff below for architecture and commands.
+
+## Session 02 · Local review build
 
 Branch main. Session 02 began at c3da23c following the original review candidate. Base gate 7e9ea72 preceded DUNES. No pushes. Latest implementation cf90002 and visibility regression 9f6654f. The documentation checkpoint follows it.
 
