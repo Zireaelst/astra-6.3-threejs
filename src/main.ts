@@ -61,6 +61,7 @@ function play(v: View) {
     r = daily
       ? new Daily(undefined, audio.cue)
       : new Mode(fixed || Math.floor(Math.random() * 0xffffff), zen, audio.cue)
+    if (zen && !surf) r.speed = o.pace
     progress = new Progress()
     snap = true
     inRun = true
@@ -317,6 +318,7 @@ function play(v: View) {
     Object.assign(window, {
       inspectRun: () => ({
         d: r.d,
+        speed: r.speed,
         y: r.y,
         x: r.x,
         camera: [...v.cam.position.toArray(), v.cam.fov],

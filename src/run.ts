@@ -52,7 +52,7 @@ export class Run {
   y = 0
   vx = 0
   vy = 0
-  speed = 7
+  speed = 16
   flow = 0
   score = 0
   lights = 0
@@ -79,6 +79,7 @@ export class Run {
     public zen = false,
     public cue = (event: string) => {},
   ) {
+    if (zen) this.speed = 10
     this.stream()
   }
   get challenge() {
@@ -101,12 +102,12 @@ export class Run {
     this.land = Math.max(0, this.land - t)
     const target = this.zen
       ? pace
-      : (this.challenge ? 13 : 10) + this.flow * 4 + (c.sprint ? 4 : 0) + Math.min(2, this.d / 700)
-    this.speed = damp(this.speed, this.stun ? 5 : target, this.stun ? 10 : 2, t)
+      : (this.challenge ? 18 : 16) + this.flow * 4 + (c.sprint ? 5 : 0) + Math.min(2, this.d / 700)
+    this.speed = damp(this.speed, this.stun ? 10 : target, this.stun ? 8 : 4.8, t)
     // Ease steering back in after pushing off, even if the rail key is still down.
     this.kick = Math.max(0, this.kick - t)
     const steering = 1 - this.kick / 0.22
-    this.vx = damp(this.vx, c.axis * 9, this.y ? 9 * steering ** 2 : 15, t)
+    this.vx = damp(this.vx, c.axis * (this.zen ? 9 : 11.8), this.y ? 10 * steering ** 2 : 19, t)
     this.x = clamp(this.x + t * this.vx, -3.75, 3.75)
     if (Math.abs(this.x) >= 3.75) this.vx = 0
     this.slide = this.slideGrace > 0 && !this.y
@@ -131,9 +132,10 @@ export class Run {
       this.cue('pass')
     }
     this.wallGrace = Math.max(0, this.wallGrace - t)
+    const cadence = Math.min(16.4, 5.3 + this.speed * 0.47)
     if (this.wall) {
       this.wallTime += t
-      this.stride += this.speed * t
+      this.stride += cadence * t
       this.flow += t * 0.076
       this.vy = clamp((1.5 - this.y) * 8, -2, 5) + 24 * t
     }
@@ -170,7 +172,7 @@ export class Run {
       this.vy = this.y = this.jumps = 0
       if (!this.slide) {
         const s = this.stride
-        this.stride += this.speed * t * 0.93
+        this.stride += cadence * t
         if (Math.floor(s / Math.PI) !== Math.floor(this.stride / Math.PI)) this.cue('step')
       }
     }
@@ -192,6 +194,8 @@ export class Run {
           }
           continue
         }
+        // Resolve hazards close to the contact plane so late inputs still count.
+        if (o.d - this.d > 0.21) continue
         o.done = true
         const wide = o.kind === 'pillar' ? 1.12 : 2.05
         if (dx >= wide + 0.55) continue
@@ -212,7 +216,7 @@ export class Run {
             this.cue('jump')
           } else {
             this.flow *= 0.3
-            this.stun = 0.58
+            this.stun = 0.39
             this.hits++
             this.cue('hit')
           }

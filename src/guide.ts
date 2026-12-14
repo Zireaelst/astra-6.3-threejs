@@ -8,7 +8,7 @@ export function hintFor(r: Run, keys: typeof standard, controller: boolean) {
   if (r.wall) return jump + '  ·  Kick off'
   if (r.stun) return 'Recovering'
   if (r.d < 360) {
-    const lead = Math.max(19, r.speed * 1.6)
+    const lead = Math.min(27, Math.max(19, r.speed * 1.35))
     for (const items of r.chunks.values())
       for (const item of items) {
         const ahead = item.d - r.d
@@ -20,7 +20,7 @@ export function hintFor(r: Run, keys: typeof standard, controller: boolean) {
         )
       }
     if (!r.challenge && r.d > 116 && r.d < 145) return 'Jump toward the gold rail  →'
-    if (r.d > 67 && r.d < 90) return 'Hold ' + jump + ' in the air to glide'
+    if (!r.challenge && r.d > 64 && r.d < 80) return 'Hold ' + jump + ' in the air to glide'
   }
   return place
 }

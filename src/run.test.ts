@@ -165,3 +165,15 @@ it.each([1, -1])('pushes clear of rail %i before restoring held steering', (axis
   expect(r.vx * axis).toBeGreaterThan(7)
   expect(r.wall).toBe(0)
 })
+
+it('launches at running speed, responds to sprint and recovers quickly', () => {
+  const r = new Run()
+  for (let i = 0; i < 120; i++) r.step(1 / 120, idle)
+  expect(r.d).toBeGreaterThanOrEqual(16)
+  expect(r.stride / Math.PI).toBeCloseTo(4.08, 1)
+  for (let i = 0; i < 60; i++) r.step(1 / 120, { ...idle, sprint: true })
+  expect(r.speed).toBeGreaterThan(20)
+  r.stun = 0.39
+  for (let i = 0; i < 120; i++) r.step(1 / 120, idle)
+  expect(r.speed).toBeGreaterThan(15.5)
+})

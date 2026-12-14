@@ -3,7 +3,7 @@ export const dayKey = (date = new Date()) => date.toISOString().slice(0, 10)
 export const finishLine = 2 * region
 export class Daily extends Run {
   elapsed = 0
-  speed = 14
+  speed = 18
   constructor(
     public day = dayKey(),
     cue?: (event: string) => void,
